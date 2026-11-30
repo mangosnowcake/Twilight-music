@@ -1,0 +1,8 @@
+<resources>
+    <!-- The real theme is drawn by Compose; this only sets the window before Compose starts. -->
+    <style name="Theme.Bloom" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+    <color name="window_background">#FFFFF7FA</color>
+    <color name="ic_launcher_background">#FF6B4EFF</color>
+</resources>

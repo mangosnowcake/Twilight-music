@@ -1,0 +1,108 @@
+package com.bloom.music.ui.library
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MusicOff
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * How much room the mini player and tab bar take at the bottom. Pages draw behind them
+ * (so the frosted mini player has something to blur) and add this much padding at the end of
+ * their lists so the last item can still scroll into view.
+ */
+val LocalBottomBarPadding = compositionLocalOf { 0.dp }
+
+/** Bottom padding for a list: the usual gap plus room for the mini player and tab bar. */
+@Composable
+fun listBottomPadding(extra: Dp = 16.dp): Dp = LocalBottomBarPadding.current + extra
+
+/** Big bold page title used at the top of each tab. */
+@Composable
+fun LibraryHeader(title: String, subtitle: String, onSearch: (() -> Unit)?, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .statusBarsPadding()
+            .padding(start = 24.dp, end = 16.dp, top = 24.dp, bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (onSearch != null) {
+            FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(52.dp)) {
+                Icon(Icons.Rounded.Search, contentDescription = "Search")
+            }
+        }
+    }
+}
+
+/**
+ * Lets a header inside a padded grid stretch out to the screen edges, so it lines up exactly
+ * with the headers on list pages (Songs, Artists).
+ */
+fun Modifier.ignoreHorizontalPadding(padding: Dp): Modifier = layout { measurable, constraints ->
+    val extra = (padding * 2).roundToPx()
+    val width = constraints.maxWidth + extra
+    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+}
+
+@Composable
+fun LoadingOrEmpty(loaded: Boolean, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        if (!loaded) {
+            LoadingIndicator(Modifier.size(72.dp))
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Box(
+                    Modifier
+                        .size(120.dp)
+                        .clip(MaterialShapes.SoftBurst.toShape())
+                        .background(MaterialTheme.colorScheme.tertiaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.MusicOff, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(48.dp))
+                }
+                Spacer(Modifier.height(20.dp))
+                Text("No music yet", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "Copy some MP3 or other audio files to your phone and they'll show up here.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+fun plural(count: Int, one: String, many: String = "${one}s") = "$count ${if (count == 1) one else many}"
