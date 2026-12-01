@@ -17,8 +17,9 @@ import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.bloom.music.ui.components.GlassMenuItem
+import com.bloom.music.ui.components.glassMenuAnchor
+import com.bloom.music.ui.components.rememberGlassMenu
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,10 @@ fun SongsScreen(
         }
     }
 
+    // Liked songs (newest like first), skipping any that are no longer in the library.
+    val likedIds by container.likes.liked.collectAsStateWithLifecycle()
+    val likedSongs = remember(likedIds, library.songsById) { likedIds.mapNotNull { library.songsById[it] } }
+
     if (songs.isEmpty()) {
         Box(Modifier.fillMaxSize()) {
             LibraryHeader("Songs", "Your library", onSearch)
@@ -76,6 +81,17 @@ fun SongsScreen(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = listBottomPadding())) {
         item(key = "header") {
             LibraryHeader("Songs", plural(songs.size, "song"), onSearch)
+        }
+        if (likedSongs.isNotEmpty()) {
+            item(key = "liked") {
+                LikedSection(
+                    songs = likedSongs,
+                    currentSongId = playerState.currentSongId,
+                    isPlaying = playerState.isPlaying,
+                    onPlay = { container.player.playSongs(likedSongs, it) },
+                    modifier = Modifier.animateItem(),
+                )
+            }
         }
         item(key = "actions") {
             Row(
@@ -90,25 +106,22 @@ fun SongsScreen(
                     Spacer(Modifier.width(8.dp))
                     Text("Shuffle all")
                 }
-                var sortOpen by remember { mutableStateOf(false) }
-                Box {
-                    FilledTonalButton(onClick = { sortOpen = true }, modifier = Modifier.height(48.dp)) {
-                        Icon(Icons.AutoMirrored.Rounded.Sort, null, Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(sort.label)
-                    }
-                    DropdownMenu(sortOpen, onDismissRequest = { sortOpen = false }, shape = MaterialTheme.shapes.large) {
-                        SongSort.entries.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option.label) },
-                                trailingIcon = { if (option == sort) Icon(Icons.Rounded.Check, null) },
-                                onClick = {
-                                    sortOpen = false
+                val sortMenu = rememberGlassMenu()
+                FilledTonalButton(
+                    onClick = {
+                        sortMenu.open(
+                            SongSort.entries.map { option ->
+                                GlassMenuItem(option.label, selected = option == sort) {
                                     scope.launch { container.settings.setSongSort(option) }
-                                },
-                            )
-                        }
-                    }
+                                }
+                            },
+                        )
+                    },
+                    modifier = Modifier.height(48.dp).glassMenuAnchor(sortMenu),
+                ) {
+                    Icon(Icons.AutoMirrored.Rounded.Sort, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(sort.label)
                 }
             }
         }
@@ -116,7 +129,8 @@ fun SongsScreen(
             SongRow(
                 song = song,
                 isCurrent = song.id == playerState.currentSongId,
-                isPlaying = playerState.isPlaying,
+                // Only the current row cares about play/pause, so the others skip redrawing.
+                isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
                 onClick = { container.player.playSongs(songs, songs.indexOf(song)) },
                 actions = actions,
             )

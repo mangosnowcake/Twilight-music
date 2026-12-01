@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -43,16 +44,21 @@ import com.bloom.music.playback.PlayerConnection
 import com.bloom.music.playback.PlayerState
 import kotlinx.coroutines.delay
 
-/** Polls the player's position a few times a second while music plays. */
+/**
+ * Polls the player's position a few times a second while music plays.
+ *
+ * Returns the State itself rather than its value: read `.value` only where it's drawn (the seek bar,
+ * the time label). Reading it higher up would redraw the whole screen four times a second.
+ */
 @Composable
-fun rememberPlaybackPosition(connection: PlayerConnection, state: PlayerState): Long {
-    var position by remember { mutableLongStateOf(connection.currentPositionMs) }
+fun rememberPlaybackPosition(connection: PlayerConnection, state: PlayerState): State<Long> {
+    val position = remember { mutableLongStateOf(connection.currentPositionMs) }
     // Re-read after a seek too, so the bar and time update while paused.
     LaunchedEffect(state.isPlaying, state.currentSongId, state.positionJumps) {
-        position = connection.currentPositionMs
+        position.longValue = connection.currentPositionMs
         while (state.isPlaying) {
             delay(250)
-            position = connection.currentPositionMs
+            position.longValue = connection.currentPositionMs
         }
     }
     return position
@@ -109,7 +115,6 @@ fun MiniPlayerContent(
 ) {
     val colors = MaterialTheme.colorScheme
     val position = rememberPlaybackPosition(connection, state)
-    val progress = if (state.durationMs > 0) position.toFloat() / state.durationMs else 0f
 
     Column(
         modifier.fillMaxSize().padding(start = MiniArtStart, end = 10.dp, top = MiniArtTop, bottom = 12.dp),
@@ -134,7 +139,8 @@ fun MiniPlayerContent(
             IconButton(onClick = connection::next) { Icon(Icons.Rounded.SkipNext, contentDescription = "Next") }
         }
         LinearWavyProgressIndicator(
-            progress = { progress.coerceIn(0f, 1f) },
+            // Read the position only here, while drawing, so the rest of the pill isn't rebuilt every tick.
+            progress = { if (state.durationMs > 0) (position.value.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f },
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp).height(10.dp),
             amplitude = { if (state.isPlaying) 1f else 0f },
         )

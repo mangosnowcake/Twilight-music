@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "BloomMusic"
 include(":app")
+include(":baselineprofile")

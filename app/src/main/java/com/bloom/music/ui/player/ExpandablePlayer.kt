@@ -212,8 +212,6 @@ fun ExpandablePlayer(
     library: Library,
     playerState: PlayerState,
     connection: PlayerConnection,
-    onEditCover: (Song) -> Unit,
-    onAlbum: (Song) -> Unit,
     onArtist: (Song) -> Unit,
     onAddToPlaylist: (Song) -> Unit,
 ) {
@@ -396,8 +394,6 @@ fun ExpandablePlayer(
                     library = library,
                     playerState = playerState,
                     onCollapse = sheet::collapse,
-                    onEditCover = onEditCover,
-                    onAlbum = onAlbum,
                     onArtist = onArtist,
                     onAddToPlaylist = onAddToPlaylist,
                     onArtworkPlaced = { tracker.art = it; tracker.update() },

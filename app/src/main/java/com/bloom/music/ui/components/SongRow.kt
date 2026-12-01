@@ -30,8 +30,6 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -137,61 +135,25 @@ fun SongRow(
 
 @Composable
 fun SongMenu(song: Song, actions: SongActions) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "More options") }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = MaterialTheme.shapes.large) {
-            actions.onPlayNext?.let { action ->
-                DropdownMenuItem(
-                    text = { Text("Play next") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.QueueMusic, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-            actions.onAddToQueue?.let { action ->
-                DropdownMenuItem(
-                    text = { Text("Add to queue") },
-                    leadingIcon = { Icon(Icons.Rounded.AddToQueue, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-            actions.onAddToPlaylist?.let { action ->
-                DropdownMenuItem(
-                    text = { Text("Add to playlist") },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-            actions.onEditCover?.let { action ->
-                DropdownMenuItem(
-                    text = { Text("Edit cover") },
-                    leadingIcon = { Icon(Icons.Rounded.Image, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-            actions.onGoToAlbum?.let { action ->
-                DropdownMenuItem(
-                    text = { Text("Go to album") },
-                    leadingIcon = { Icon(Icons.Rounded.Album, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-            actions.onGoToArtist?.let { action ->
-                DropdownMenuItem(
-                    text = { Text("Go to artist") },
-                    leadingIcon = { Icon(Icons.Rounded.Person, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-            actions.onRemove?.let { action ->
-                DropdownMenuItem(
-                    text = { Text(actions.removeLabel) },
-                    leadingIcon = { Icon(Icons.Rounded.RemoveCircleOutline, null) },
-                    onClick = { open = false; action(song) },
-                )
-            }
-        }
-    }
+    val menu = rememberGlassMenu()
+    IconButton(
+        onClick = {
+            menu.open(
+                buildList {
+                    actions.onPlayNext?.let { add(GlassMenuItem("Play next", Icons.AutoMirrored.Rounded.QueueMusic) { it(song) }) }
+                    actions.onAddToQueue?.let { add(GlassMenuItem("Add to queue", Icons.Rounded.AddToQueue) { it(song) }) }
+                    actions.onAddToPlaylist?.let { add(GlassMenuItem("Add to playlist", Icons.AutoMirrored.Rounded.PlaylistAdd) { it(song) }) }
+                    actions.onEditCover?.let { add(GlassMenuItem("Edit cover", Icons.Rounded.Image) { it(song) }) }
+                    actions.onGoToAlbum?.let { add(GlassMenuItem("Go to album", Icons.Rounded.Album) { it(song) }) }
+                    actions.onGoToArtist?.let { add(GlassMenuItem("Go to artist", Icons.Rounded.Person) { it(song) }) }
+                    actions.onRemove?.let {
+                        add(GlassMenuItem(actions.removeLabel, Icons.Rounded.RemoveCircleOutline, destructive = true) { it(song) })
+                    }
+                },
+            )
+        },
+        modifier = Modifier.glassMenuAnchor(menu),
+    ) { Icon(Icons.Rounded.MoreVert, contentDescription = "More options") }
 }
 
 /** Three little bouncing bars that show which song is playing. */

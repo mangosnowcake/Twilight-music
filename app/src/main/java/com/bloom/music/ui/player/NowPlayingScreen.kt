@@ -3,6 +3,13 @@ package com.bloom.music.ui.player
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -26,24 +33,20 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bedtime
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
-import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -94,6 +97,12 @@ import com.bloom.music.ui.components.BlurredBackdrop
 import com.bloom.music.ui.components.supportsBlur
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.State
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -124,8 +133,6 @@ fun NowPlayingScreen(
     library: Library,
     playerState: PlayerState,
     onCollapse: () -> Unit,
-    onEditCover: (Song) -> Unit,
-    onAlbum: (Song) -> Unit,
     onArtist: (Song) -> Unit,
     onAddToPlaylist: (Song) -> Unit,
     /**
@@ -216,8 +223,8 @@ fun NowPlayingScreen(
         ) {
             // Top bar
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilledTonalIconButton(onClick = onCollapse) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close player")
+                IconButton(onClick = onCollapse) {
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close player", modifier = Modifier.size(30.dp))
                 }
                 // Fixed heights everywhere around the cover: Japanese, Chinese, Korean or emoji text uses
                 // fonts with taller lines, which would otherwise squeeze the cover and shift it up.
@@ -225,31 +232,9 @@ fun NowPlayingScreen(
                     FixedLineText("PLAYING FROM", MaterialTheme.typography.labelSmall, colors.onSurfaceVariant, 16.dp)
                     SongText(song.album, songChanging, MaterialTheme.typography.labelLarge, LocalContentColor.current, 24.dp)
                 }
-                var menu by remember { mutableStateOf(false) }
-                Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = "More") }
-                    DropdownMenu(menu, onDismissRequest = { menu = false }, shape = MaterialTheme.shapes.large) {
-                        DropdownMenuItem(
-                            text = { Text("Edit song cover") },
-                            leadingIcon = { Icon(Icons.Rounded.Image, null) },
-                            onClick = { menu = false; onEditCover(song) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Add to playlist") },
-                            leadingIcon = { Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, null) },
-                            onClick = { menu = false; onAddToPlaylist(song) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Go to album") },
-                            leadingIcon = { Icon(Icons.Rounded.Album, null) },
-                            onClick = { menu = false; onAlbum(song) },
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Go to artist") },
-                            leadingIcon = { Icon(Icons.Rounded.Person, null) },
-                            onClick = { menu = false; onArtist(song) },
-                        )
-                    }
+                // Mirrors the close button on the left.
+                IconButton(onClick = { onAddToPlaylist(song) }) {
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = "Add to playlist")
                 }
             }
 
@@ -260,21 +245,33 @@ fun NowPlayingScreen(
                 Box(Modifier.size(side).onGloballyPositioned(onArtworkPlaced))
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(28.dp))
 
-            // Title + artist
-            SongText(song.title, songChanging, MaterialTheme.typography.headlineMedium, LocalContentColor.current, 44.dp)
-            SongText(song.artist, songChanging, MaterialTheme.typography.titleMedium, colors.onSurfaceVariant, 28.dp)
+            // Title + artist, lined up with the cover and seek bar, and the like button at the end of the line.
+            val liked by container.likes.liked.collectAsStateWithLifecycle()
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    SongText(song.title, songChanging, MaterialTheme.typography.headlineSmall, LocalContentColor.current, 36.dp, alignStart = true)
+                    // Tap the artist to open their page.
+                    SongText(
+                        song.artist, songChanging, MaterialTheme.typography.titleMedium, colors.onSurfaceVariant, 28.dp,
+                        alignStart = true,
+                        textModifier = Modifier.clickable(onClickLabel = "Go to artist") { onArtist(song) },
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                LikeButton(liked = song.id in liked, onClick = { container.likes.toggle(song.id) })
+            }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
 
             WavySeekBar(
-                progress = if (duration > 0) position.toFloat() / duration else 0f,
+                progress = { if (duration > 0) position.value.toFloat() / duration else 0f },
                 playing = playerState.isPlaying,
                 onSeek = { player.seekTo((it * duration).toLong()) },
             )
             Row(Modifier.fillMaxWidth()) {
-                Text(formatDuration(position), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                PositionText(position)
                 Spacer(Modifier.weight(1f))
                 Text(formatDuration(duration), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
             }
@@ -287,60 +284,69 @@ fun NowPlayingScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilledIconToggleButton(
-                    checked = playerState.shuffle,
-                    onCheckedChange = { player.toggleShuffle() },
-                    modifier = Modifier.size(48.dp),
-                ) { Icon(Icons.Rounded.Shuffle, contentDescription = "Shuffle") }
+                ModeToggle(
+                    icon = Icons.Rounded.Shuffle,
+                    label = "Shuffle",
+                    on = playerState.shuffle,
+                    onClick = player::toggleShuffle,
+                )
 
-                FilledTonalIconButton(
-                    onClick = onPreviousClick,
-                    modifier = Modifier.size(64.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) { Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(32.dp)) }
-
-                PlayPauseButton(playerState.isPlaying, player::togglePlayPause, 88.dp)
-
-                FilledTonalIconButton(
-                    onClick = onNextClick,
-                    modifier = Modifier.size(64.dp),
-                    shapes = IconButtonDefaults.shapes(),
-                ) { Icon(Icons.Rounded.SkipNext, contentDescription = "Next", modifier = Modifier.size(32.dp)) }
-
-                FilledIconToggleButton(
-                    checked = playerState.repeatMode != Player.REPEAT_MODE_OFF,
-                    onCheckedChange = { player.cycleRepeat() },
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(
-                        if (playerState.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                        contentDescription = "Repeat",
-                    )
+                IconButton(onClick = onPreviousClick, modifier = Modifier.size(64.dp), shapes = IconButtonDefaults.shapes()) {
+                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(40.dp))
                 }
+
+                PlayPauseButton(playerState.isPlaying, player::togglePlayPause, 84.dp)
+
+                IconButton(onClick = onNextClick, modifier = Modifier.size(64.dp), shapes = IconButtonDefaults.shapes()) {
+                    Icon(Icons.Rounded.SkipNext, contentDescription = "Next", modifier = Modifier.size(40.dp))
+                }
+
+                ModeToggle(
+                    icon = if (playerState.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
+                    label = "Repeat",
+                    on = playerState.repeatMode != Player.REPEAT_MODE_OFF,
+                    onClick = player::cycleRepeat,
+                )
             }
 
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
 
-            // Secondary actions: sleep timer + queue
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Secondary actions: sleep timer + queue, kept quiet so the controls above stand out.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val sleepActive = sleepState != SleepTimerState.Off
+                // As plain text it's nudged out so its icon lines up with the title above; as the amber pill
+                // it moves back in so the pill itself lines up instead.
+                val sleepShift by animateDpAsState(if (sleepActive) 0.dp else (-12).dp, tween(400), label = "sleepShift")
                 SleepTimerButton(
-                    active = sleepState != SleepTimerState.Off,
+                    active = sleepActive,
                     label = sleepLabel(sleepState),
                     onClick = { showSleep = true },
-                    modifier = Modifier.weight(1f).height(52.dp),
+                    modifier = Modifier.height(44.dp).offset(x = sleepShift),
                 )
-                FilledTonalButton(onClick = { showQueue = true }, modifier = Modifier.weight(1f).height(52.dp)) {
+                Spacer(Modifier.weight(1f))
+                TextButton(
+                    onClick = { showQueue = true },
+                    modifier = Modifier.height(44.dp).offset(x = 12.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurfaceVariant),
+                ) {
                     Icon(Icons.AutoMirrored.Rounded.QueueMusic, null, Modifier.size(20.dp))
                     Spacer(Modifier.size(8.dp))
                     Text("Queue")
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
 
     if (showQueue) QueueSheet(library, playerState, onDismiss = { showQueue = false })
     if (showSleep) SleepTimerSheet(onDismiss = { showSleep = false })
+}
+
+/** The elapsed time under the seek bar. Its own small composable, so a tick redraws only this text. */
+@Composable
+private fun PositionText(position: State<Long>) {
+    Text(formatDuration(position.value), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** "Sleep timer", "12:34" or "End of song". */
@@ -359,15 +365,25 @@ private fun sleepLabel(state: SleepTimerState): String {
  * takes exactly the same room.
  */
 @Composable
-private fun FixedLineText(text: String, style: TextStyle, color: Color, height: Dp) {
-    Box(Modifier.fillMaxWidth().height(height).clipToBounds(), contentAlignment = Alignment.Center) {
+private fun FixedLineText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    height: Dp,
+    textModifier: Modifier = Modifier,
+    alignStart: Boolean = false,
+) {
+    Box(
+        Modifier.fillMaxWidth().height(height).clipToBounds(),
+        contentAlignment = if (alignStart) Alignment.CenterStart else Alignment.Center,
+    ) {
         Text(
             text,
             style = style,
             color = color,
             maxLines = 1,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.basicMarquee(),
+            textAlign = if (alignStart) TextAlign.Start else TextAlign.Center,
+            modifier = textModifier.basicMarquee(),
         )
     }
 }
@@ -378,7 +394,16 @@ private fun FixedLineText(text: String, style: TextStyle, color: Color, height: 
  * so the text and the sliding covers move together.
  */
 @Composable
-private fun SongText(text: String, changing: Boolean, style: TextStyle, color: Color, height: Dp) {
+private fun SongText(
+    text: String,
+    changing: Boolean,
+    style: TextStyle,
+    color: Color,
+    height: Dp,
+    /** Applied to the text itself (e.g. to make it tappable). */
+    textModifier: Modifier = Modifier,
+    alignStart: Boolean = false,
+) {
     val preBlur by animateDpAsState(if (changing) 8.dp else 0.dp, tween(180), label = "preBlur")
     val preAlpha by animateFloatAsState(if (changing) 0.35f else 1f, tween(180), label = "preAlpha")
     AnimatedContent(
@@ -399,7 +424,76 @@ private fun SongText(text: String, changing: Boolean, style: TextStyle, color: C
                 .graphicsLayer { alpha = if (isCurrent) preAlpha else 1f }
                 .blur(if (isCurrent) maxOf(blur, preBlur) else blur, BlurredEdgeTreatment.Unbounded),
         ) {
-            FixedLineText(shown, style, color, height)
+            FixedLineText(shown, style, color, height, textModifier, alignStart)
+        }
+    }
+}
+
+/**
+ * The heart. Liking fills it with the theme color and it pops (shrinks, then bounces past full size);
+ * unliking just settles back to an outline.
+ */
+@Composable
+private fun LikeButton(liked: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val haptics = LocalHapticFeedback.current
+    val scale = remember { Animatable(1f) }
+    val scope = rememberCoroutineScope()
+    val tint by animateColorAsState(if (liked) colors.primary else colors.onSurfaceVariant, tween(250), label = "heart")
+    IconButton(
+        onClick = {
+            if (!liked) {
+                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                scope.launch {
+                    scale.snapTo(0.7f)
+                    scale.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+                }
+            }
+            onClick()
+        },
+        modifier = Modifier.size(48.dp),
+    ) {
+        Icon(
+            if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+            contentDescription = if (liked) "Remove from liked songs" else "Like",
+            tint = tint,
+            modifier = Modifier
+                .size(28.dp)
+                .graphicsLayer {
+                    scaleX = scale.value
+                    scaleY = scale.value
+                },
+        )
+    }
+}
+
+/**
+ * Shuffle / repeat: a plain icon that turns the theme color when on, with a small dot underneath
+ * so "on" doesn't rely on color alone.
+ */
+@Composable
+private fun ModeToggle(icon: ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val tint by animateColorAsState(if (on) colors.primary else colors.onSurfaceVariant, tween(200), label = "modeTint")
+    val dot by animateFloatAsState(if (on) 1f else 0f, tween(200), label = "modeDot")
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .size(48.dp)
+            .semantics {
+                stateDescription = if (on) "On" else "Off"
+            },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = label, tint = tint)
+            Box(
+                Modifier
+                    .offset(y = 16.dp)
+                    .size(4.dp)
+                    .graphicsLayer { alpha = dot; scaleX = dot; scaleY = dot }
+                    .clip(CircleShape)
+                    .background(colors.primary),
+            )
         }
     }
 }
@@ -411,8 +505,8 @@ private fun SongText(text: String, changing: Boolean, style: TextStyle, color: C
 @Composable
 private fun SleepTimerButton(active: Boolean, label: String, onClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (active) colors.tertiary else colors.secondaryContainer, tween(400), label = "sleepBg")
-    val content by animateColorAsState(if (active) colors.onTertiary else colors.onSecondaryContainer, tween(400), label = "sleepFg")
+    val container by animateColorAsState(if (active) colors.tertiary else colors.tertiary.copy(alpha = 0f), tween(400), label = "sleepBg")
+    val content by animateColorAsState(if (active) colors.onTertiary else colors.onSurfaceVariant, tween(400), label = "sleepFg")
     val glowStrength by animateFloatAsState(if (active) 1f else 0f, tween(400), label = "sleepGlow")
     val pulse by rememberInfiniteTransition(label = "sleepPulse").animateFloat(
         initialValue = 0.45f,
@@ -440,6 +534,7 @@ private fun SleepTimerButton(active: Boolean, label: String, onClick: () -> Unit
             }
         },
         colors = ButtonDefaults.filledTonalButtonColors(containerColor = container, contentColor = content),
+        contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
         Icon(Icons.Rounded.Bedtime, null, Modifier.size(20.dp))
         Spacer(Modifier.size(8.dp))

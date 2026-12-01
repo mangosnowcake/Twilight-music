@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Startup profile: tells Android which code runs first, so the app opens faster (see :baselineprofile).
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -45,6 +47,8 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.androidx.profileinstaller)
+    "baselineProfile"(project(":baselineprofile"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

@@ -156,16 +156,19 @@ private data class SleepOption(val label: String, val icon: ImageVector?, val hi
 
 @Composable
 private fun PresetGrid(onPreset: (Int) -> Unit, customMinutes: Int, onEndOfTrack: () -> Unit) {
-    val options = SleepTimer.PRESET_MINUTES.map { m ->
+    // A short row of common lengths, then your own time and "end of song" on a row of their own.
+    val presets = SleepTimer.PRESET_MINUTES.map { m ->
         SleepOption(if (m < 60 || m % 60 != 0) "$m min" else "${m / 60} h", null, false) { onPreset(m) }
-    } + SleepOption("Custom\n$customMinutes min", Icons.Rounded.Tune, true) { onPreset(customMinutes) } +
-        SleepOption("End of song", Icons.Rounded.MusicNote, true) { onEndOfTrack() }
+    }
+    val specials = listOf(
+        SleepOption("Custom · $customMinutes min", Icons.Rounded.Tune, true) { onPreset(customMinutes) },
+        SleepOption("End of song", Icons.Rounded.MusicNote, true) { onEndOfTrack() },
+    )
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        options.chunked(3).forEach { row ->
+        listOf(presets, specials).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { option -> OptionTile(option, Modifier.weight(1f)) }
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

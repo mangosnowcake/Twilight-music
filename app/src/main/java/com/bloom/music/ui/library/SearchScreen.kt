@@ -123,7 +123,8 @@ fun SearchScreen(
                 SongRow(
                     song = song,
                     isCurrent = song.id == playerState.currentSongId,
-                    isPlaying = playerState.isPlaying,
+                    // Only the current row cares about play/pause, so the others skip redrawing.
+                    isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
                     onClick = { player.playSongs(songs, songs.indexOf(song)) },
                     actions = actions,
                 )

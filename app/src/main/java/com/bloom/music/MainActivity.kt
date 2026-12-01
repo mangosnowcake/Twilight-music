@@ -123,7 +123,13 @@ private fun PermissionGate(content: @Composable () -> Unit) {
                 )
             }
             Spacer(Modifier.height(32.dp))
-            Text("Let's find your music", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            // Explicit color: this screen sits outside any Surface, so the default text color would be black.
+            Text(
+                "Let's find your music",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
             Spacer(Modifier.height(12.dp))
             Text(
                 if (askedOnce) "Bloom needs access to audio files to build your library. You can also allow it in system Settings › Apps › Bloom › Permissions."

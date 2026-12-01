@@ -34,12 +34,13 @@ import kotlin.math.sin
  * A seek bar whose played part ripples like a sound wave while music plays and settles
  * into a flat line when paused (the Material 3 Expressive "wavy" style).
  *
- * @param progress 0..1 position in the song
+ * @param progress 0..1 position in the song; a function so it's read only while drawing, and a
+ *   position tick redraws just the bar.
  * @param onSeek called with the final 0..1 position when the user lets go
  */
 @Composable
 fun WavySeekBar(
-    progress: Float,
+    progress: () -> Float,
     playing: Boolean,
     onSeek: (Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -49,7 +50,6 @@ fun WavySeekBar(
     // The gesture handlers below live as long as the bar; read the newest onSeek each time, or a
     // seek after a song change would use the previous song's length.
     val seek by rememberUpdatedState(onSeek)
-    val shown = dragFraction ?: progress.coerceIn(0f, 1f)
 
     val amplitude by animateFloatAsState(if (playing && dragFraction == null) 1f else 0f, label = "amp")
     val phase by rememberInfiniteTransition(label = "wave").animateFloat(
@@ -78,6 +78,7 @@ fun WavySeekBar(
                 )
             },
     ) {
+        val shown = dragFraction ?: progress().coerceIn(0f, 1f)
         val stroke = 5.dp.toPx()
         val cy = size.height / 2
         val thumbX = size.width * shown

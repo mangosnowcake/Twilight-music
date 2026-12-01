@@ -104,7 +104,7 @@ class SleepTimer(
     }
 
     companion object {
-        val PRESET_MINUTES = listOf(5, 10, 15, 30, 45, 60, 90)
+        val PRESET_MINUTES = listOf(15, 30, 60)
         private const val FADE_MS = 30_000L
     }
 }

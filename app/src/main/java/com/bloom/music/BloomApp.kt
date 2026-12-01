@@ -9,6 +9,7 @@ import coil3.request.crossfade
 import com.bloom.music.data.CoverRepository
 import com.bloom.music.data.EmbeddedArtFetcher
 import com.bloom.music.data.EmbeddedArtKeyer
+import com.bloom.music.data.LikesRepository
 import com.bloom.music.data.MusicRepository
 import com.bloom.music.data.PlaylistRepository
 import com.bloom.music.data.SettingsRepository
@@ -30,6 +31,7 @@ class AppContainer(context: Context) {
     val music = MusicRepository(context, appScope, settings)
     val covers = CoverRepository(context)
     val playlists = PlaylistRepository(context, appScope)
+    val likes = LikesRepository(context, appScope)
     val sleepTimer = SleepTimer(appScope, settings)
     val player = PlayerConnection(context, appScope)
 }

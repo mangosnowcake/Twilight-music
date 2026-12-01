@@ -7,6 +7,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.bloom.music.ui.components.fadingTopGlass
 import com.bloom.music.ui.components.glass
+import com.bloom.music.ui.components.GlassMenuHost
+import com.bloom.music.ui.components.GlassMenuLayer
+import com.bloom.music.ui.components.LocalGlassMenuHost
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -156,7 +159,8 @@ fun BloomRoot() {
 
     val openPlayer = remember(sheet) { { sheet.expand() } }
     val hazeState = rememberHazeState()
-    CompositionLocalProvider(LocalCovers provides covers, LocalOpenPlayer provides openPlayer) {
+    val menuHost = remember { GlassMenuHost() }
+    CompositionLocalProvider(LocalCovers provides covers, LocalOpenPlayer provides openPlayer, LocalGlassMenuHost provides menuHost) {
       Box(Modifier.fillMaxSize()) {
         Scaffold(
             contentWindowInsets = WindowInsets(0),
@@ -335,12 +339,15 @@ fun BloomRoot() {
                     library = library,
                     playerState = playerState,
                     connection = player,
-                    onEditCover = { sheet.collapse(); nav.navigate(Routes.songCover(it.id)) },
-                    onAlbum = { sheet.collapse(); nav.navigate(Routes.album(it.albumId)) },
                     onArtist = { sheet.collapse(); nav.navigate(Routes.artist(it.artistId)) },
                     onAddToPlaylist = { addToPlaylist.value = it },
                 )
             }
+        }
+
+        // Pop-up menus (⋮, sort) sit above everything, including the mini player.
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+            GlassMenuLayer(menuHost, hazeState)
         }
       }
 

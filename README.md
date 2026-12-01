@@ -27,3 +27,18 @@
 
 ## Tech
 Kotlin · Jetpack Compose · Material 3 1.5 (Expressive) · Media3 ExoPlayer · Coil 3 · DataStore. compileSdk 37.1, minSdk 26 (Android 8+).
+
+## Startup profile
+
+`baselineprofile/` records the app starting up and a quick tour of the main screens, and saves the
+result to `app/src/release/generated/baselineProfiles/`. Release builds ship it, so Android prepares
+that code ahead of time and the app opens faster (about 15% on the test emulator).
+
+Regenerate it after big changes, with only the emulator selected:
+
+```
+ANDROID_SERIAL=emulator-5554 ./gradlew :app:generateReleaseBaselineProfile
+```
+
+On Windows, run it from a short path (for example `subst B: <project folder>`, then from `B:\`):
+the results are copied through very long file paths that Windows can't create otherwise.
