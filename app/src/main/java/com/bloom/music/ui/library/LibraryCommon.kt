@@ -27,6 +27,11 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
@@ -42,6 +47,41 @@ val LocalBottomBarPadding = compositionLocalOf { 0.dp }
 /** Bottom padding for a list: the usual gap plus room for the mini player and tab bar. */
 @Composable
 fun listBottomPadding(extra: Dp = 16.dp): Dp = LocalBottomBarPadding.current + extra
+
+/**
+ * The soft gradient behind the main tabs: the theme's primary color washes down from the top,
+ * fades into the plain background, and a hint of the tertiary color rises from the bottom.
+ * A gentle glow of the secondary color sits behind the title. Follows the palette and light/dark.
+ */
+@Composable
+fun TabPage(content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < 0.5f
+    val top = colors.primaryContainer.copy(alpha = if (dark) 0.42f else 0.65f)
+    val glow = colors.secondaryContainer.copy(alpha = if (dark) 0.35f else 0.55f)
+    val bottom = colors.tertiaryContainer.copy(alpha = if (dark) 0.28f else 0.45f)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .drawBehind {
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to top,
+                        0.45f to Color.Transparent,
+                        0.7f to Color.Transparent,
+                        1f to bottom,
+                    ),
+                )
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(glow, Color.Transparent),
+                        center = Offset(size.width * 0.15f, size.height * 0.05f),
+                        radius = size.width * 0.9f,
+                    ),
+                )
+            },
+    ) { content() }
+}
 
 /** Big bold page title used at the top of each tab. */
 @Composable

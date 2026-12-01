@@ -84,6 +84,7 @@ import com.bloom.music.ui.library.ArtistDetailScreen
 import com.bloom.music.ui.library.ArtistsScreen
 import com.bloom.music.ui.library.SearchScreen
 import com.bloom.music.ui.library.SongsScreen
+import com.bloom.music.ui.library.TabPage
 import com.bloom.music.ui.settings.SettingsScreen
 
 private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
@@ -207,26 +208,30 @@ fun BloomRoot() {
                 },
             ) {
                 composable(Tab.Songs.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                  TabPage {
                     SongsScreen(
                         library = library,
                         playerState = playerState,
                         actions = songActions,
                         onSearch = { nav.navigate(Routes.SEARCH) },
                     )
+                  }
                 }
                 composable(Tab.Albums.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    AlbumsScreen(library, onAlbum = { nav.navigate(Routes.album(it)) }, onSearch = { nav.navigate(Routes.SEARCH) })
+                    TabPage { AlbumsScreen(library, onAlbum = { nav.navigate(Routes.album(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
                 }
                 composable(Tab.Artists.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    ArtistsScreen(library, onArtist = { nav.navigate(Routes.artist(it)) }, onSearch = { nav.navigate(Routes.SEARCH) })
+                    TabPage { ArtistsScreen(library, onArtist = { nav.navigate(Routes.artist(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
                 }
                 composable(Tab.Playlists.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                  TabPage {
                     PlaylistsScreen(
                         playlists = playlists,
                         library = library,
                         onPlaylist = { nav.navigate(Routes.playlist(it)) },
                         onSearch = { nav.navigate(Routes.SEARCH) },
                     )
+                  }
                 }
                 composable(
                     "playlist/{id}",
@@ -245,7 +250,7 @@ fun BloomRoot() {
                     }
                 }
                 composable(Tab.Settings.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    SettingsScreen()
+                    TabPage { SettingsScreen() }
                 }
                 composable(Routes.SEARCH) { entry ->
                     SearchScreen(
