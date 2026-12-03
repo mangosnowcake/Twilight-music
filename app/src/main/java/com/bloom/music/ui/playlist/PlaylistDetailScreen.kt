@@ -85,6 +85,7 @@ import androidx.compose.ui.graphics.Color
 import com.bloom.music.ui.components.BlurredBackdrop
 import androidx.compose.foundation.layout.requiredSize
 import com.bloom.music.ui.components.CoverGlow
+import com.bloom.music.ui.components.KeepAliveWhileHeld
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bloom.music.container
@@ -284,6 +285,7 @@ fun PlaylistDetailScreen(
         itemsIndexed(shown, key = { _, s -> s.id }) { index, song ->
             if (editing) {
                 val held = reorder.draggingKey == song.id
+                KeepAliveWhileHeld(held)
                 EditableSongRow(
                     song = song,
                     held = held,
@@ -303,8 +305,7 @@ fun PlaylistDetailScreen(
                     isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
                     onClick = { player.playSongs(songs, index) },
                     actions = rowActions,
-                    // Long-press any song to start editing the playlist.
-                    onLongClick = { editing = true },
+                    // Long-press opens the song's actions (the pen button edits the playlist).
                     modifier = Modifier.animateItem(),
                 )
             }

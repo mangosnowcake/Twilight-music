@@ -20,7 +20,6 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import com.bloom.music.ui.components.GlassBottomSheet
 import androidx.compose.ui.unit.dp
 import com.bloom.music.container
 import com.bloom.music.data.Library
@@ -58,7 +58,7 @@ fun AddToPlaylistSheet(
         Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    GlassBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
             Text("Add to playlist", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 24.dp))
             Text(

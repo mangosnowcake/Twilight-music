@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.dp
 import com.bloom.music.ui.components.fadingTopGlass
 import com.bloom.music.ui.components.glass
 import com.bloom.music.ui.components.GlassMenuHost
+import com.bloom.music.ui.components.BackdropBlurState
+import com.bloom.music.ui.components.LocalBackdropBlur
+import com.bloom.music.ui.components.backdropBlur
 import com.bloom.music.ui.components.GlassMenuLayer
 import com.bloom.music.ui.components.LocalGlassMenuHost
 import androidx.compose.animation.AnimatedVisibility
@@ -160,8 +163,15 @@ fun BloomRoot() {
     val openPlayer = remember(sheet) { { sheet.expand() } }
     val hazeState = rememberHazeState()
     val menuHost = remember { GlassMenuHost() }
-    CompositionLocalProvider(LocalCovers provides covers, LocalOpenPlayer provides openPlayer, LocalGlassMenuHost provides menuHost) {
-      Box(Modifier.fillMaxSize()) {
+    val backdrop = remember { BackdropBlurState() }
+    CompositionLocalProvider(
+        LocalCovers provides covers,
+        LocalOpenPlayer provides openPlayer,
+        LocalGlassMenuHost provides menuHost,
+        LocalBackdropBlur provides backdrop,
+    ) {
+      // Blurs while a bottom panel is open, so the see-through panel looks like frosted glass.
+      Box(Modifier.fillMaxSize().backdropBlur(backdrop)) {
         Scaffold(
             contentWindowInsets = WindowInsets(0),
             bottomBar = {

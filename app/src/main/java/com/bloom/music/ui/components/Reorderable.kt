@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.unit.dp
 
 /**
@@ -104,6 +106,20 @@ fun rememberReorderState(
     state.onMove = { a, b -> move(a, b) }
     state.onDrop = { key -> drop(key) }
     return state
+}
+
+/**
+ * Call inside each movable item. While the item is held, it stays alive even if the list scrolls it out
+ * of view; otherwise the list would drop it mid-drag and the finger's movement would go to whatever is
+ * underneath (such as the sheet the list sits in).
+ */
+@Composable
+fun KeepAliveWhileHeld(held: Boolean) {
+    val pinnable = LocalPinnableContainer.current
+    DisposableEffect(held, pinnable) {
+        val handle = if (held) pinnable?.pin() else null
+        onDispose { handle?.release() }
+    }
 }
 
 /** Makes this element (the ≡ grab bar) start dragging the item with [key]. */

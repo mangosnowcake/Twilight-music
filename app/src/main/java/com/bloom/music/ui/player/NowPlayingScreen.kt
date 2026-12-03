@@ -103,6 +103,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.State
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -499,41 +501,43 @@ private fun ModeToggle(icon: ImageVector, label: String, on: Boolean, onClick: (
 }
 
 /**
- * The Sleep timer button. While a timer is running it turns amber (the theme's tertiary color)
- * and a soft glow of the same color slowly pulses around it.
+ * The Sleep timer button. While a timer is running it fills with a slowly flowing gradient of the
+ * theme's colors (amber into the main color and back), so it's clear at a glance that it's on.
  */
 @Composable
 private fun SleepTimerButton(active: Boolean, label: String, onClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (active) colors.tertiary else colors.tertiary.copy(alpha = 0f), tween(400), label = "sleepBg")
     val content by animateColorAsState(if (active) colors.onTertiary else colors.onSurfaceVariant, tween(400), label = "sleepFg")
-    val glowStrength by animateFloatAsState(if (active) 1f else 0f, tween(400), label = "sleepGlow")
-    val pulse by rememberInfiniteTransition(label = "sleepPulse").animateFloat(
-        initialValue = 0.45f,
+    val fill by animateFloatAsState(if (active) 1f else 0f, tween(400), label = "sleepFill")
+    // 0 → 1 over and over: how far the gradient has flowed along the button.
+    val flow by rememberInfiniteTransition(label = "sleepFlow").animateFloat(
+        initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(1600), RepeatMode.Reverse),
-        label = "pulse",
+        animationSpec = infiniteRepeatable(tween(4000, easing = LinearEasing), RepeatMode.Restart),
+        label = "flow",
     )
-    val glowColor = colors.tertiary
-    FilledTonalButton(
+    val gradient = listOf(colors.tertiary, colors.primary, colors.tertiary)
+    TextButton(
         onClick = onClick,
-        modifier = modifier.drawBehind {
-            // Soft glow: a few stacked, growing, fading rounded outlines around the button.
-            val strength = glowStrength * pulse
-            if (strength > 0f) {
-                val radius = size.height / 2
-                for (i in 1..6) {
-                    val spread = i * 3.dp.toPx()
-                    drawRoundRect(
-                        color = glowColor.copy(alpha = 0.16f * strength * (1f - i / 7f)),
-                        topLeft = Offset(-spread, -spread),
-                        size = Size(size.width + spread * 2, size.height + spread * 2),
-                        cornerRadius = CornerRadius(radius + spread),
+        modifier = modifier
+            .clip(CircleShape)
+            .drawBehind {
+                if (fill > 0f) {
+                    // A gradient twice the button's width, sliding along; mirrored so it loops seamlessly.
+                    val w = size.width
+                    val shift = flow * 2 * w
+                    drawRect(
+                        Brush.linearGradient(
+                            gradient,
+                            start = Offset(shift - w, 0f),
+                            end = Offset(shift + w, size.height),
+                            tileMode = TileMode.Mirror,
+                        ),
+                        alpha = fill,
                     )
                 }
-            }
-        },
-        colors = ButtonDefaults.filledTonalButtonColors(containerColor = container, contentColor = content),
+            },
+        colors = ButtonDefaults.textButtonColors(contentColor = content),
         contentPadding = PaddingValues(horizontal = 12.dp),
     ) {
         Icon(Icons.Rounded.Bedtime, null, Modifier.size(20.dp))

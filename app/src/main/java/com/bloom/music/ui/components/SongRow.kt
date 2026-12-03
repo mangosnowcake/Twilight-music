@@ -22,14 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.AddToQueue
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -75,9 +68,10 @@ fun SongRow(
     actions: SongActions,
     modifier: Modifier = Modifier,
     leading: (@Composable () -> Unit)? = null,
-    /** Optional long-press action (e.g. start editing a playlist). */
+    /** Long-press action. By default it opens the song's actions panel (same as ⋮). */
     onLongClick: (() -> Unit)? = null,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val covers = LocalCovers.current
     val openPlayer = LocalOpenPlayer.current
@@ -91,7 +85,10 @@ fun SongRow(
             // The song already playing (or paused) opens Now Playing instead of restarting.
             .combinedClickable(
                 onClick = if (isCurrent) openPlayer else onClick,
-                onLongClick = onLongClick?.let { action -> { haptics.performHapticFeedback(HapticFeedbackType.LongPress); action() } },
+                onLongClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    if (onLongClick != null) onLongClick() else menuOpen = true
+                },
             )
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -129,31 +126,16 @@ fun SongRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        SongMenu(song, actions)
+        SongMenu(song, actions, open = menuOpen, onOpenChange = { menuOpen = it })
     }
 }
 
+/** The ⋮ button and the actions panel it opens (also opened by long-pressing the row). */
 @Composable
-fun SongMenu(song: Song, actions: SongActions) {
-    val menu = rememberGlassMenu()
-    IconButton(
-        onClick = {
-            menu.open(
-                buildList {
-                    actions.onPlayNext?.let { add(GlassMenuItem("Play next", Icons.AutoMirrored.Rounded.QueueMusic) { it(song) }) }
-                    actions.onAddToQueue?.let { add(GlassMenuItem("Add to queue", Icons.Rounded.AddToQueue) { it(song) }) }
-                    actions.onAddToPlaylist?.let { add(GlassMenuItem("Add to playlist", Icons.AutoMirrored.Rounded.PlaylistAdd) { it(song) }) }
-                    actions.onEditCover?.let { add(GlassMenuItem("Edit cover", Icons.Rounded.Image) { it(song) }) }
-                    actions.onGoToAlbum?.let { add(GlassMenuItem("Go to album", Icons.Rounded.Album) { it(song) }) }
-                    actions.onGoToArtist?.let { add(GlassMenuItem("Go to artist", Icons.Rounded.Person) { it(song) }) }
-                    actions.onRemove?.let {
-                        add(GlassMenuItem(actions.removeLabel, Icons.Rounded.RemoveCircleOutline, destructive = true) { it(song) })
-                    }
-                },
-            )
-        },
-        modifier = Modifier.glassMenuAnchor(menu),
-    ) { Icon(Icons.Rounded.MoreVert, contentDescription = "More options") }
+fun SongMenu(song: Song, actions: SongActions, open: Boolean, onOpenChange: (Boolean) -> Unit) {
+    IconButton(onClick = { onOpenChange(true) }) { Icon(Icons.Rounded.MoreVert, contentDescription = "More options") }
+    // Opens as a frosted bottom panel, like the queue and sleep timer.
+    if (open) SongActionsSheet(song, actions, onDismiss = { onOpenChange(false) })
 }
 
 /** Three little bouncing bars that show which song is playing. */
