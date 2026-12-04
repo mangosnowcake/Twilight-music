@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A flower made of four petals around a music note -->
+<!-- Twilight: a crescent moon cradling a music note, with a couple of early stars. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:rotation="45">
-        <path android:fillColor="#FFFFC8E0" android:pathData="M54,26a12,12 0,0 1,12 12v4a12,12 0,0 1,-24 0v-4a12,12 0,0 1,12 -12z" />
-        <path android:fillColor="#FFFFC8E0" android:pathData="M54,82a12,12 0,0 1,-12 -12v-4a12,12 0,0 1,24 0v4a12,12 0,0 1,-12 12z" />
-        <path android:fillColor="#FFFFE7A8" android:pathData="M26,54a12,12 0,0 1,12 -12h4a12,12 0,0 1,0 24h-4a12,12 0,0 1,-12 -12z" />
-        <path android:fillColor="#FFFFE7A8" android:pathData="M82,54a12,12 0,0 1,-12 12h-4a12,12 0,0 1,0 -24h4a12,12 0,0 1,12 12z" />
-    </group>
-    <path android:fillColor="#FF2A1A7A" android:pathData="M58,40v18.5a6,6 0,1 1,-3 -5.2V44l-8,2v14.5a6,6 0,1 1,-3 -5.2V43.5z" />
+    <path android:fillColor="#FFFFF0D4" android:pathData="M47.875,30.093A24,24 0,1 0,72.857 61.321A20,20 0,1 1,47.875 30.093Z" />
+    <path android:fillColor="#FFFFF0D4" android:pathData="M58.5,37h2v19.2a4.6,4.6 0,1 1,-2 -3.8zM60.5,37c3,4.2 8.2,5.2 7.4,11.4c-1.2,-3.2 -4.2,-4.6 -7.4,-5z" />
+    <!-- Stars: a small four-pointed sparkle and a dot. -->
+    <path android:fillColor="#FFFFE2B0" android:pathData="M76,47c0.6,2.6 1.4,3.4 4,4c-2.6,0.6 -3.4,1.4 -4,4c-0.6,-2.6 -1.4,-3.4 -4,-4c2.6,-0.6 3.4,-1.4 4,-4z" />
+    <path android:fillColor="#CCFFE2B0" android:pathData="M71,31m-1.3,0a1.3,1.3 0,1 1,2.6 0a1.3,1.3 0,1 1,-2.6 0" />
 </vector>

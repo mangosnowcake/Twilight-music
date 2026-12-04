@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.bloom.music"
+    namespace = "com.twilight.music"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.bloom.music"
+        applicationId = "com.twilight.music"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BloomMusic"
+rootProject.name = "TwilightMusic"
 include(":app")
 include(":baselineprofile")

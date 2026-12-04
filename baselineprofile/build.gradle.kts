@@ -1,4 +1,4 @@
-// Records Bloom's startup and a quick tour of the main screens on a device or emulator, and saves the
+// Records Twilight's startup and a quick tour of the main screens on a device or emulator, and saves the
 // result as the app's startup profile (app/src/release/generated/baselineProfiles/).
 //
 // Regenerate after big changes with an emulator running:
@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.bloom.music.baselineprofile"
+    namespace = "com.twilight.music.baselineprofile"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }

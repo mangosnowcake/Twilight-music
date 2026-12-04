@@ -1,0 +1,130 @@
+package com.twilight.music.data
+
+import android.content.Context
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+data class Playlist(
+    val id: Long,
+    val name: String,
+    val songIds: List<Long>,
+    val createdAt: Long,
+)
+
+/** The playlist's songs that still exist on the device, in playlist order. */
+fun Playlist.songsIn(library: Library): List<Song> = songIds.mapNotNull { library.songsById[it] }
+
+/**
+ * Keeps the user's playlists in a small JSON file in app storage.
+ * Every change is saved straight away.
+ */
+class PlaylistRepository(context: Context, scope: CoroutineScope) {
+    private val file = File(context.filesDir, "playlists.json")
+    private val mutex = Mutex()
+
+    private val _playlists = MutableStateFlow<List<Playlist>>(emptyList())
+    val playlists: StateFlow<List<Playlist>> = _playlists.asStateFlow()
+
+    init {
+        scope.launch { _playlists.value = withContext(Dispatchers.IO) { load() } }
+    }
+
+    /** Creates a playlist and returns its id. */
+    suspend fun create(name: String, songIds: List<Long> = emptyList()): Long {
+        var newId = 0L
+        update { list ->
+            newId = (list.maxOfOrNull { it.id } ?: 0L) + 1
+            list + Playlist(newId, name.trim().ifEmpty { "My playlist" }, songIds.distinct(), System.currentTimeMillis())
+        }
+        return newId
+    }
+
+    suspend fun rename(id: Long, name: String) = edit(id) { it.copy(name = name.trim().ifEmpty { it.name }) }
+
+    suspend fun delete(id: Long) = update { list -> list.filterNot { it.id == id } }
+
+    /** Adds songs that aren't in the playlist yet. Returns how many were added. */
+    suspend fun addSongs(id: Long, songIds: List<Long>): Int {
+        var added = 0
+        edit(id) { playlist ->
+            val fresh = songIds.distinct().filterNot { it in playlist.songIds }
+            added = fresh.size
+            playlist.copy(songIds = playlist.songIds + fresh)
+        }
+        return added
+    }
+
+    suspend fun removeSong(id: Long, songId: Long) = edit(id) { it.copy(songIds = it.songIds - songId) }
+
+    suspend fun moveSong(id: Long, from: Int, to: Int) = edit(id) { playlist ->
+        if (from !in playlist.songIds.indices || to !in playlist.songIds.indices) return@edit playlist
+        val ids = playlist.songIds.toMutableList()
+        ids.add(to, ids.removeAt(from))
+        playlist.copy(songIds = ids)
+    }
+
+    /**
+     * Saves a new song order. [orderedIds] usually holds only songs still on the device;
+     * any others already in the playlist keep their place at the end, so nothing is lost.
+     */
+    suspend fun setOrder(id: Long, orderedIds: List<Long>) = edit(id) { playlist ->
+        val ordered = orderedIds.distinct().filter { it in playlist.songIds }
+        playlist.copy(songIds = ordered + playlist.songIds.filterNot { it in ordered })
+    }
+
+    private suspend fun edit(id: Long, transform: (Playlist) -> Playlist) =
+        update { list -> list.map { if (it.id == id) transform(it) else it } }
+
+    private suspend fun update(transform: (List<Playlist>) -> List<Playlist>) = mutex.withLock {
+        val updated = transform(_playlists.value)
+        _playlists.value = updated
+        withContext(Dispatchers.IO) { save(updated) }
+    }
+
+    private fun load(): List<Playlist> = runCatching {
+        if (!file.exists()) return emptyList()
+        val array = JSONObject(file.readText()).getJSONArray("playlists")
+        List(array.length()) { i ->
+            val o = array.getJSONObject(i)
+            val songs = o.getJSONArray("songs")
+            Playlist(
+                id = o.getLong("id"),
+                name = o.getString("name"),
+                songIds = List(songs.length()) { songs.getLong(it) },
+                createdAt = o.optLong("createdAt"),
+            )
+        }
+    }.getOrDefault(emptyList())
+
+    private fun save(list: List<Playlist>) {
+        val json = JSONObject().put(
+            "playlists",
+            JSONArray(
+                list.map { p ->
+                    JSONObject()
+                        .put("id", p.id)
+                        .put("name", p.name)
+                        .put("songs", JSONArray(p.songIds))
+                        .put("createdAt", p.createdAt)
+                },
+            ),
+        )
+        // Write to a temp file first so a crash mid-save can't corrupt the playlists.
+        val tmp = File(file.parentFile, "${file.name}.tmp")
+        tmp.writeText(json.toString())
+        if (!tmp.renameTo(file)) {
+            file.writeText(json.toString())
+            tmp.delete()
+        }
+    }
+}
