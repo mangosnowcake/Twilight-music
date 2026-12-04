@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -73,13 +74,21 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
     val settings by container.settings.settings.collectAsStateWithLifecycle(AppSettings())
 
     // Turning the timer off slides the panel closed (rather than leaving it open on the picker).
-    val sheetState = rememberModalBottomSheetState()
+    // The timer is cancelled only once the panel is gone: cancelling first would swap the panel's
+    // content to the picker (a different height) halfway through the slide, which looks broken.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    val turnOff = {
-        timer.cancel()
-        scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() }
-        Unit
+    var closing by remember { mutableStateOf(false) }
+    // Slide the panel away, then change the timer (picking a time works the same way).
+    fun closeThen(action: () -> Unit) {
+        if (closing) return
+        closing = true
+        scope.launch { sheetState.hide() }.invokeOnCompletion {
+            action()
+            onDismiss()
+        }
     }
+    val turnOff = { closeThen { timer.cancel() } }
 
     GlassBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         AnimatedContent(targetState = state, contentKey = { it::class }, label = "sleep") { shown ->
@@ -117,9 +126,9 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                         )
                         Spacer(Modifier.height(20.dp))
                         PresetGrid(
-                            onPreset = { timer.start(it); onDismiss() },
+                            onPreset = { m -> closeThen { timer.start(m) } },
                             customMinutes = settings.customSleepMinutes,
-                            onEndOfTrack = { timer.startEndOfTrack(); onDismiss() },
+                            onEndOfTrack = { closeThen { timer.startEndOfTrack() } },
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(

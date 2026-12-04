@@ -143,6 +143,8 @@ fun MiniPlayerContent(
             progress = { if (state.durationMs > 0) (position.value.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f },
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 8.dp).height(10.dp),
             amplitude = { if (state.isPlaying) 1f else 0f },
+            // No dot at the end of the track: the pill is too small for it.
+            stopSize = 0.dp,
         )
     }
 }

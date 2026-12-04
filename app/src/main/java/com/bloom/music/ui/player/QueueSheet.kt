@@ -42,6 +42,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.height
 import com.bloom.music.ui.components.KeepAliveWhileHeld
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import com.bloom.music.ui.components.HIGHLIGHT_MS
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.bloom.music.container
@@ -149,6 +152,12 @@ fun QueueSheet(library: Library, playerState: PlayerState, onDismiss: () -> Unit
                 KeepAliveWhileHeld(held)
                 val colors = MaterialTheme.colorScheme
                 val lift by animateDpAsState(if (held) 8.dp else 0.dp, label = "lift")
+                // The playing song's highlight fades in and out when the song changes.
+                val rowColor by animateColorAsState(
+                    if (held || current) colors.secondaryContainer else colors.surfaceContainerLow,
+                    tween(HIGHLIGHT_MS),
+                    label = "queueHighlight",
+                )
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -157,11 +166,7 @@ fun QueueSheet(library: Library, playerState: PlayerState, onDismiss: () -> Unit
                         .then(if (held) Modifier.zIndex(1f) else Modifier.animateItem())
                         .graphicsLayer { translationY = reorder.offsetOf(entry.uid) },
                     shape = MaterialTheme.shapes.large,
-                    color = when {
-                        held -> colors.secondaryContainer
-                        current -> colors.secondaryContainer
-                        else -> colors.surfaceContainerLow
-                    },
+                    color = rowColor,
                     shadowElevation = lift,
                 ) {
                     Row(

@@ -105,6 +105,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.State
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -163,10 +164,15 @@ fun NowPlayingScreen(
 
     // Tint the background with the main color of the cover.
     var accent by remember { mutableStateOf<Color?>(null) }
+    // What the blurred background shows: the cover, or null when the song has none (then a gradient).
+    // Only changes once the new cover has loaded (or failed), so two songs without covers in a row
+    // keep the gradient instead of flashing empty in between.
+    var backdropArt by remember { mutableStateOf<Any?>(artwork) }
     LaunchedEffect(artwork) {
         val result = context.imageLoader.execute(
             ImageRequest.Builder(context).data(artwork).size(128).allowHardware(false).build(),
         )
+        backdropArt = if (result is SuccessResult) artwork else null
         val bitmap = (result as? SuccessResult)?.image?.toBitmap()
         // Off the main thread, so a song change never costs a frame.
         accent = withContext(Dispatchers.Default) {
@@ -194,20 +200,27 @@ fun NowPlayingScreen(
         // Backdrop: the cover, enlarged and heavily blurred (Android 12+), under a theme-colored scrim
         // that keeps text readable. Older phones get the cover's main color as a soft wash instead.
         if (supportsBlur) {
-            Crossfade(targetState = artwork, animationSpec = tween(600), label = "backdrop") { art ->
-                BlurredBackdrop(art, Modifier.fillMaxSize(), blur = 90.dp, alpha = 0.75f, scale = 1.4f)
+            Crossfade(targetState = backdropArt, animationSpec = tween(600), label = "backdrop") { art ->
+                // Songs without a cover get a soft gradient of the theme's colors instead.
+                if (art == null) DefaultBackdrop(Modifier.fillMaxSize())
+                else BlurredBackdrop(art, Modifier.fillMaxSize(), blur = 90.dp, alpha = 0.75f, scale = 1.4f)
             }
+            // The scrim is lighter over the theme gradient: there's no busy picture to calm down, and the
+            // gradient's soft colors would mostly disappear under the full scrim.
+            val scrim by animateFloatAsState(if (backdropArt != null) 1f else 0.35f, tween(600), label = "scrim")
             Box(
                 Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to colors.surface.copy(alpha = 0.35f),
-                            0.45f to colors.surface.copy(alpha = 0.55f),
-                            1f to colors.surface.copy(alpha = 0.92f),
+                            0f to colors.surface.copy(alpha = 0.35f * scrim),
+                            0.45f to colors.surface.copy(alpha = 0.55f * scrim),
+                            1f to colors.surface.copy(alpha = 0.92f * scrim),
                         ),
                     ),
             )
+        } else if (backdropArt == null) {
+            DefaultBackdrop(Modifier.fillMaxSize())
         } else {
             Box(
                 Modifier
@@ -544,4 +557,27 @@ private fun SleepTimerButton(active: Boolean, label: String, onClick: () -> Unit
         Spacer(Modifier.size(8.dp))
         Text(label)
     }
+}
+
+/**
+ * Now Playing's background for songs without a cover: soft glows of the theme's colors (main color at
+ * the top left, amber at the bottom right, the secondary color across the middle). Follows the palette
+ * and light/dark, like the tab pages.
+ */
+@Composable
+private fun DefaultBackdrop(modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.surface.luminance() < 0.5f
+    val top = colors.primaryContainer.copy(alpha = if (dark) 0.75f else 0.95f)
+    val middle = colors.secondaryContainer.copy(alpha = if (dark) 0.5f else 0.7f)
+    val bottom = colors.tertiaryContainer.copy(alpha = if (dark) 0.65f else 0.9f)
+    Box(
+        modifier.drawBehind {
+            val w = size.width
+            val h = size.height
+            drawRect(Brush.radialGradient(listOf(top, Color.Transparent), center = Offset(w * 0.1f, h * 0.08f), radius = h * 0.6f))
+            drawRect(Brush.radialGradient(listOf(middle, Color.Transparent), center = Offset(w * 0.9f, h * 0.45f), radius = h * 0.45f))
+            drawRect(Brush.radialGradient(listOf(bottom, Color.Transparent), center = Offset(w * 0.2f, h * 0.95f), radius = h * 0.55f))
+        },
+    )
 }

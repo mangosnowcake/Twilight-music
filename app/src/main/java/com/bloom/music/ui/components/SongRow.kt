@@ -38,6 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.bloom.music.data.Song
 import com.bloom.music.data.artworkFor
@@ -76,12 +80,25 @@ fun SongRow(
     val covers = LocalCovers.current
     val openPlayer = LocalOpenPlayer.current
     val haptics = LocalHapticFeedback.current
+    // The playing song's highlight fades in and out instead of switching at once. The "off" color is
+    // the same tint made see-through, so the fade doesn't pass through grey.
+    val highlight by animateColorAsState(
+        if (isCurrent) colors.secondaryContainer else colors.secondaryContainer.copy(alpha = 0f),
+        tween(HIGHLIGHT_MS),
+        label = "rowHighlight",
+    )
+    val titleColor by animateColorAsState(
+        if (isCurrent) colors.onSecondaryContainer else colors.onSurface,
+        tween(HIGHLIGHT_MS),
+        label = "rowTitle",
+    )
+    val overlay by animateFloatAsState(if (isCurrent) 1f else 0f, tween(HIGHLIGHT_MS), label = "rowOverlay")
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(MaterialTheme.shapes.large)
-            .background(if (isCurrent) colors.secondaryContainer else Color.Transparent)
+            .drawBehind { drawRect(highlight) }
             // The song already playing (or paused) opens Now Playing instead of restarting.
             .combinedClickable(
                 onClick = if (isCurrent) openPlayer else onClick,
@@ -98,10 +115,11 @@ fun SongRow(
         } else {
             Box(contentAlignment = Alignment.Center) {
                 Artwork(covers.artworkFor(song), Modifier.size(52.dp), MaterialTheme.shapes.medium)
-                if (isCurrent) {
+                if (overlay > 0f) {
                     Box(
                         Modifier
                             .size(52.dp)
+                            .graphicsLayer { alpha = overlay }
                             .clip(MaterialTheme.shapes.medium)
                             .background(Color.Black.copy(alpha = 0.35f)),
                         contentAlignment = Alignment.Center,
@@ -114,7 +132,7 @@ fun SongRow(
             Text(
                 song.title,
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isCurrent) colors.onSecondaryContainer else colors.onSurface,
+                color = titleColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -129,6 +147,9 @@ fun SongRow(
         SongMenu(song, actions, open = menuOpen, onOpenChange = { menuOpen = it })
     }
 }
+
+/** How long the playing song's highlight takes to fade in or out. */
+internal const val HIGHLIGHT_MS = 350
 
 /** The ⋮ button and the actions panel it opens (also opened by long-pressing the row). */
 @Composable

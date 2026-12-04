@@ -83,23 +83,27 @@ fun Modifier.fadingTopGlass(state: HazeState): Modifier {
 }
 
 /**
- * A soft glow of a cover behind [content]-sized element: overflows its parent by [overflow]
- * on every side without changing the layout.
+ * A soft glow of a cover behind a cover-sized element. The blurred picture reaches [spread] past the
+ * cover on every side, without changing the layout.
  */
 @Composable
-fun CoverGlow(model: Any?, overflow: Dp = 90.dp, blur: Dp = 48.dp, alpha: Float = 0.5f) {
+fun CoverGlow(model: Any?, spread: Dp = 45.dp, blur: Dp = 48.dp, alpha: Float = 0.5f) {
+    // A blur can't draw past its own layer, so the layer needs a margin around the picture wide enough
+    // for the glow to fade all the way to nothing. A Gaussian blur reaches about 3 sigma, and Android's
+    // sigma is about 0.58 × the radius, so ~1.8 × the radius is enough. With less, the glow stops at the
+    // layer's edge in a hard straight line.
+    val margin = blur * 1.8f
     // requiredSize lets the glow be bigger than this box; it stays centered and doesn't affect layout.
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-            BlurredBackdrop(
-                model,
-                Modifier.requiredSize(maxWidth + overflow * 2, maxHeight + overflow * 2),
-                blur = blur,
-                alpha = alpha,
-                scale = 1f,
-                // The blurred picture reaches halfway into the extra space so it shows around the cover;
-                // the other half is room for the blur to fade out to nothing.
-                inset = overflow / 2,
-            )
+        val overflow = spread + margin
+        BlurredBackdrop(
+            model,
+            Modifier.requiredSize(maxWidth + overflow * 2, maxHeight + overflow * 2),
+            blur = blur,
+            alpha = alpha,
+            scale = 1f,
+            inset = margin,
+        )
     }
 }
 
