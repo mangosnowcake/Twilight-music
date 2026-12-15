@@ -1,57 +1,49 @@
 # Twilight
 
-**A soft, calm music player for the songs on your Android phone.**
+A music player for the songs stored on your Android phone.
 
-Twilight plays the music you already have: MP3s and other audio files stored on your phone. It's
-built around gentle gradients, frosted glass and playful Material 3 Expressive motion, so your
-library feels relaxing to browse and joyful to play.
+This is a personal project: I made it to be the music player I wanted to use myself, and I'm sharing
+it in case someone else enjoys it too. It's free, there are no plans to sell it, and you're welcome to
+try it, fork it or suggest changes.
 
-## Why Twilight
+## What it's like
 
-### ✨ Material 3 Expressive, with frosted glass
-Twilight is built on Google's newest Material 3 Expressive design: bouncy shapes, springy motion, a
-wavy seek bar and morphing buttons. On top of that sits a layer of frosted glass inspired by the
-Pixel's own UI. The mini player, tab bar, menus and every bottom panel blur whatever is behind them,
-and Now Playing glows with a softly blurred copy of the cover.
-
-### 🎨 Covers your way
-Missing or ugly artwork? Give any song, album or playlist its own cover from your photos, then crop,
-zoom, rotate, straighten and flip it right in the app. Your covers show up everywhere: lists, Now
-Playing, the notification and the lock screen.
-
-### 🔒 No login, no internet
-No accounts, no sign-up, no ads and no streaming. Twilight doesn't even ask for internet access: open
-it and your music is just there, and your music and listening habits never leave your phone.
+- **Material 3 Expressive with frosted glass.** It uses Google's Material 3 Expressive components and
+  motion, with a frosted-glass look inspired by the Pixel UI: the mini player, tab bar, menus and
+  bottom panels blur what's behind them, and Now Playing shows a blurred copy of the cover.
+- **Custom covers.** Any song, album or playlist can have its own cover picked from your photos, with
+  crop, zoom, rotate, straighten and flip. Custom covers are also used in the notification and on the
+  lock screen.
+- **No login.** No account, no ads and no streaming. The app doesn't request internet access, so
+  nothing leaves your phone.
 
 ## Features
 
-**Your library**
-- Songs, Albums, Artists and Playlists, read from your phone's music files (title, artist, album,
-  track number, year and embedded cover art from their tags)
-- Search across everything
+**Library**
+- Songs, Albums, Artists and Playlists, read from your music files' tags (title, artist, album,
+  track number, year and embedded cover art)
+- Search
 - Sort songs by title, artist, album, recently added or duration
-- Pick which music folders to include
-- A **Liked songs** shelf at the top of your songs: tap the heart on Now Playing
+- Choose which music folders to include
+- Liked songs, shown at the top of the Songs tab
 
-**Playing**
-- Now Playing with a softly blurred backdrop taken from the cover (or a gentle theme gradient when a
-  song has none), a wavy seek bar and swipeable covers
-- A frosted mini player that follows you around the app
-- Queue you can reorder by dragging, with play next and add to queue
+**Playback**
+- Now Playing with a blurred cover backdrop (or a theme gradient when a song has no cover), a wavy
+  seek bar and swipeable covers
+- Mini player that stays at the bottom of every screen
+- Queue with drag to reorder, play next and add to queue
 - Shuffle and repeat
 - Background playback with notification and lock screen controls
 
-**Winding down**
-- Sleep timer: 15, 30 or 60 minutes, your own custom time, or stop at the end of the song
+**Sleep timer**
+- 15, 30 or 60 minutes, a custom length, or stop at the end of the song
 - Optional fade-out over the last 30 seconds
-- The sleep timer button shimmers with a slow gradient while it's running
 
-**Making it yours**
+**Customization**
 - Six color palettes (Twilight, Ocean, Sage, Peach, Rose and Slate), or your wallpaper's Material You
   colors
 - Light and dark themes
-- Choose whether Albums and Artists appear in the tab bar
-- Custom covers for songs, albums and playlists, with crop, zoom, rotate and flip
+- Show or hide the Albums and Artists tabs
 - Playlists with their own covers, reordering and editing
 
 ## Install
@@ -61,9 +53,8 @@ will ask you to allow installing apps from your browser or file manager the firs
 
 ### Supported Android versions
 
-**Android 12 or newer.** Twilight's frosted glass, blurred backdrops and wallpaper colors are built on
-features that arrived in Android 12, so every supported phone gets exactly the same look, with
-nothing cut back. Tested on Android 12 and Android 17.
+**Android 12 or newer.** The blur effects and wallpaper colors need Android 12, so the minimum is set
+there and every supported phone looks the same. Tested on Android 12 and Android 17.
 
 - **Android 12 and newer:** everything, including the full blur effects and "Colors from wallpaper"
 - **Android 13 and newer:** also a themed (monochrome) home screen icon, if you turn on themed icons
