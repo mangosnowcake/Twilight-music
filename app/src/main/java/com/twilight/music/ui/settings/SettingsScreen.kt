@@ -58,6 +58,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twilight.music.container
@@ -85,7 +87,7 @@ fun SettingsScreen() {
             .verticalScroll(rememberScrollState())
             .padding(bottom = listBottomPadding(24.dp)),
     ) {
-        LibraryHeader("Settings", "Make Twilight yours", onSearch = null)
+        LibraryHeader("Settings", subtitle = null, onSearch = null)
 
         // ---- Appearance ----
         Section("Appearance") {
@@ -94,12 +96,6 @@ fun SettingsScreen() {
             ThemePicker(settings.themeMode) { mode -> scope.launch { repo.setThemeMode(mode) } }
             Spacer(Modifier.height(20.dp))
             Text("Color palette", style = MaterialTheme.typography.titleMedium)
-            Text(
-                if (settings.dynamicColor && supportsDynamicColor) "Picking one turns off wallpaper colors"
-                else "Soft colors for the whole app",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Spacer(Modifier.height(12.dp))
             PalettePicker(
                 selected = if (settings.dynamicColor && supportsDynamicColor) null else settings.palette,
@@ -110,7 +106,6 @@ fun SettingsScreen() {
                 SwitchRow(
                     icon = Icons.Rounded.Palette,
                     title = "Colors from wallpaper",
-                    subtitle = "Use your phone's Material You colors instead of Twilight's",
                     checked = settings.dynamicColor,
                     onChange = { scope.launch { repo.setDynamicColor(it) } },
                 )
@@ -124,9 +119,25 @@ fun SettingsScreen() {
             SwitchRow(
                 icon = Icons.AutoMirrored.Rounded.VolumeDown,
                 title = "Fade out",
-                subtitle = "Lower the volume over the last 30 seconds",
                 checked = settings.sleepFadeOut,
                 onChange = { scope.launch { repo.setSleepFadeOut(it) } },
+            )
+        }
+
+        // ---- Bottom bar ----
+        Section("Tabs") {
+            SwitchRow(
+                icon = Icons.Rounded.Album,
+                title = "Albums",
+                checked = settings.showAlbumsTab,
+                onChange = { scope.launch { repo.setShowAlbumsTab(it) } },
+            )
+            Spacer(Modifier.height(16.dp))
+            SwitchRow(
+                icon = Icons.Rounded.Person,
+                title = "Artists",
+                checked = settings.showArtistsTab,
+                onChange = { scope.launch { repo.setShowArtistsTab(it) } },
             )
         }
 
@@ -156,21 +167,15 @@ fun SettingsScreen() {
         var showFolders by remember { mutableStateOf(false) }
         Section("Music folders") {
             val included = folders.count { it.path !in settings.excludedFolders }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.FolderOpen, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Folders to scan", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        if (folders.isEmpty()) "No music folders found"
-                        else "$included of ${plural(folders.size, "folder")} included",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            Text(
+                if (folders.isEmpty()) "No music folders found"
+                else "$included of ${plural(folders.size, "folder")} included",
+                style = MaterialTheme.typography.bodyLarge,
+            )
             Spacer(Modifier.height(12.dp))
             FilledTonalButton(onClick = { showFolders = true }, enabled = folders.isNotEmpty()) {
+                Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
                 Text("Choose folders")
             }
         }
@@ -231,7 +236,7 @@ private fun ThemePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     }
 }
 
-/** A row of palette swatches: a circle split like a pie chart into the palette's three colors. */
+/** A row of palette swatches: one circle per palette, in its main color. */
 @Composable
 private fun PalettePicker(selected: String?, onSelect: (TwilightPalette) -> Unit) {
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -253,15 +258,7 @@ private fun PalettePicker(selected: String?, onSelect: (TwilightPalette) -> Unit
                     .padding(if (isSelected) 7.dp else 3.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                // Pie: the main color takes half, the two accents a quarter each.
-                Canvas(Modifier.fillMaxSize()) {
-                    val sweeps = listOf(180f, 90f, 90f)
-                    var start = -90f
-                    colors.forEachIndexed { i, c ->
-                        drawArc(c, startAngle = start, sweepAngle = sweeps[i], useCenter = true)
-                        start += sweeps[i]
-                    }
-                }
+                Canvas(Modifier.fillMaxSize()) { drawCircle(colors.first()) }
                 if (isSelected) {
                     Box(
                         Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
@@ -276,14 +273,11 @@ private fun PalettePicker(selected: String?, onSelect: (TwilightPalette) -> Unit
 }
 
 @Composable
-private fun SwitchRow(icon: ImageVector, title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(icon: ImageVector, title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(12.dp))
         Switch(checked = checked, onCheckedChange = onChange)
     }
@@ -297,11 +291,6 @@ private fun CustomSleepTime(minutes: Int, onChange: (Int) -> Unit) {
     val shown = value.roundToInt()
 
     Text("Custom timer length", style = MaterialTheme.typography.titleMedium)
-    Text(
-        "Shown as the \"Custom\" option in the sleep timer",
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         FilledTonalIconButton(onClick = { onChange((shown - 1).coerceAtLeast(1)) }) {

@@ -22,6 +22,9 @@ data class AppSettings(
     val excludedFolders: Set<String> = emptySet(),
     /** Name of the chosen [com.twilight.music.ui.theme.TwilightPalette]. */
     val palette: String = "Twilight",
+    /** Whether the Albums and Artists tabs show in the bottom bar. */
+    val showAlbumsTab: Boolean = true,
+    val showArtistsTab: Boolean = true,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -37,6 +40,8 @@ class SettingsRepository(context: Context) {
         val songSort = stringPreferencesKey("song_sort")
         val excludedFolders = stringSetPreferencesKey("excluded_folders")
         val palette = stringPreferencesKey("palette")
+        val albumsTab = booleanPreferencesKey("show_albums_tab")
+        val artistsTab = booleanPreferencesKey("show_artists_tab")
     }
 
     val settings: Flow<AppSettings> = store.data.map { p ->
@@ -48,6 +53,8 @@ class SettingsRepository(context: Context) {
             songSort = p[Keys.songSort]?.let { runCatching { SongSort.valueOf(it) }.getOrNull() } ?: SongSort.Title,
             excludedFolders = p[Keys.excludedFolders].orEmpty(),
             palette = p[Keys.palette] ?: "Twilight",
+            showAlbumsTab = p[Keys.albumsTab] ?: true,
+            showArtistsTab = p[Keys.artistsTab] ?: true,
         )
     }
 
@@ -67,6 +74,9 @@ class SettingsRepository(context: Context) {
         it[Keys.palette] = name
         it[Keys.dynamic] = false
     }
+
+    suspend fun setShowAlbumsTab(show: Boolean) = store.edit { it[Keys.albumsTab] = show }
+    suspend fun setShowArtistsTab(show: Boolean) = store.edit { it[Keys.artistsTab] = show }
 
     suspend fun setExcludedFolders(paths: Set<String>) = store.edit { it[Keys.excludedFolders] = paths }
 }

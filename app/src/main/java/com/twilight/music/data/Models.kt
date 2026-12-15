@@ -31,7 +31,7 @@ data class Album(
     val year: Int,
     val songs: List<Song>,
 ) {
-    /** A song from this album, used to read the album's embedded artwork. */
+    /** A song from this album, used to read the album's embedded artwork (another song's if it has none). */
     val artSong: Song get() = songs.first()
     val durationMs: Long get() = songs.sumOf { it.durationMs }
 }

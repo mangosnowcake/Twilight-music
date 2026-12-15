@@ -6,8 +6,22 @@ Twilight plays the music you already have: MP3s and other audio files stored on 
 built around gentle gradients, frosted glass and playful Material 3 Expressive motion, so your
 library feels relaxing to browse and joyful to play.
 
-No accounts, no ads, no streaming. Twilight doesn't even ask for internet access, so your music and
-listening habits stay on your phone.
+## Why Twilight
+
+### ✨ Material 3 Expressive, with frosted glass
+Twilight is built on Google's newest Material 3 Expressive design: bouncy shapes, springy motion, a
+wavy seek bar and morphing buttons. On top of that sits a layer of frosted glass inspired by the
+Pixel's own UI. The mini player, tab bar, menus and every bottom panel blur whatever is behind them,
+and Now Playing glows with a softly blurred copy of the cover.
+
+### 🎨 Covers your way
+Missing or ugly artwork? Give any song, album or playlist its own cover from your photos, then crop,
+zoom, rotate, straighten and flip it right in the app. Your covers show up everywhere: lists, Now
+Playing, the notification and the lock screen.
+
+### 🔒 No login, no internet
+No accounts, no sign-up, no ads and no streaming. Twilight doesn't even ask for internet access: open
+it and your music is just there, and your music and listening habits never leave your phone.
 
 ## Features
 
@@ -36,6 +50,7 @@ listening habits stay on your phone.
 - Six color palettes (Twilight, Ocean, Sage, Peach, Rose and Slate), or your wallpaper's Material You
   colors
 - Light and dark themes
+- Choose whether Albums and Artists appear in the tab bar
 - Custom covers for songs, albums and playlists, with crop, zoom, rotate and flip
 - Playlists with their own covers, reordering and editing
 
@@ -44,8 +59,15 @@ listening habits stay on your phone.
 Download the latest APK from the [Releases](../../releases) page and open it on your phone. Android
 will ask you to allow installing apps from your browser or file manager the first time.
 
-Requires Android 8.0 or newer. The blur effects need Android 12 or newer; older phones get the same
-look with solid colors instead.
+### Supported Android versions
+
+**Android 12 or newer.** Twilight's frosted glass, blurred backdrops and wallpaper colors are built on
+features that arrived in Android 12, so every supported phone gets exactly the same look, with
+nothing cut back. Tested on Android 12 and Android 17.
+
+- **Android 12 and newer:** everything, including the full blur effects and "Colors from wallpaper"
+- **Android 13 and newer:** also a themed (monochrome) home screen icon, if you turn on themed icons
+- **Android 11 and older:** not supported; the app can't be installed
 
 ## Build it yourself
 

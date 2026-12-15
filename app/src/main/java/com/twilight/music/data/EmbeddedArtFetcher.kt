@@ -5,8 +5,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaMetadataRetriever
-import androidx.core.net.toUri
-import android.os.Build
+import android.net.Uri
+import android.provider.MediaStore
 import android.util.Size
 import coil3.ImageLoader
 import coil3.asImage
@@ -19,8 +19,15 @@ import coil3.request.Options
 import coil3.size.pxOrElse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 
-/** Loads the artwork embedded in an audio file, so Coil can show it like any other image. */
+/**
+ * Loads the artwork embedded in an audio file, so Coil can show it like any other image.
+ *
+ * A song without a picture of its own borrows one from another song on the same album (many albums
+ * only have the cover embedded in some tracks). That also gives the album itself a cover even when
+ * its first song has none.
+ */
 class EmbeddedArtFetcher(
     private val data: EmbeddedArt,
     private val options: Options,
@@ -29,31 +36,50 @@ class EmbeddedArtFetcher(
 
     override suspend fun fetch(): FetchResult? = withContext(Dispatchers.IO) {
         val target = options.size.width.pxOrElse { 512 }.coerceIn(64, 1024)
-        val bitmap = loadThumbnail(target) ?: loadAlbumArt() ?: loadWithRetriever(target)
+        val bitmap = load(data.songUri, target) ?: loadFromAlbum(target)
             ?: error("No artwork for ${data.songUri}")
         ImageFetchResult(image = bitmap.asImage(), isSampled = true, dataSource = DataSource.DISK)
     }
 
-    private fun loadThumbnail(size: Int): Bitmap? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
-        return runCatching {
-            context.contentResolver.loadThumbnail(data.songUri, Size(size, size), null)
-        }.getOrNull()
+    private fun load(song: Uri, size: Int): Bitmap? = loadThumbnail(song, size) ?: loadWithRetriever(song, size)
+
+    /** The cover of the first other song on this album that has one. */
+    private fun loadFromAlbum(size: Int): Bitmap? {
+        val cached = albumArtSong[data.albumId]
+        if (cached != null) return cached.uri?.let { load(it, size) }
+        // Look through the album once, then remember which song (if any) has the picture.
+        var found: Uri? = null
+        var bitmap: Bitmap? = null
+        for (song in albumSongs().filter { it != data.songUri }.take(MAX_ALBUM_TRIES)) {
+            bitmap = load(song, size)
+            if (bitmap != null) { found = song; break }
+        }
+        albumArtSong[data.albumId] = AlbumArtSong(found)
+        return bitmap
     }
 
-    @Suppress("DEPRECATION")
-    private fun loadAlbumArt(): Bitmap? {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) return null
-        val uri = ContentUris.withAppendedId("content://media/external/audio/albumart".toUri(), data.albumId)
-        return runCatching {
-            context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
-        }.getOrNull()
-    }
+    private fun albumSongs(): List<Uri> = runCatching {
+        val collection = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        context.contentResolver.query(
+            collection,
+            arrayOf(MediaStore.Audio.Media._ID),
+            "${MediaStore.Audio.Media.ALBUM_ID} = ?",
+            arrayOf(data.albumId.toString()),
+            "${MediaStore.Audio.Media.TRACK} ASC",
+        )?.use { c ->
+            val idCol = c.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+            buildList { while (c.moveToNext()) add(ContentUris.withAppendedId(collection, c.getLong(idCol))) }
+        }.orEmpty()
+    }.getOrDefault(emptyList())
 
-    private fun loadWithRetriever(size: Int): Bitmap? = runCatching {
+    private fun loadThumbnail(song: Uri, size: Int): Bitmap? = runCatching {
+        context.contentResolver.loadThumbnail(song, Size(size, size), null)
+    }.getOrNull()
+
+    private fun loadWithRetriever(song: Uri, size: Int): Bitmap? = runCatching {
         val retriever = MediaMetadataRetriever()
         try {
-            retriever.setDataSource(context, data.songUri)
+            retriever.setDataSource(context, song)
             val bytes = retriever.embeddedPicture ?: return null
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
@@ -64,6 +90,18 @@ class EmbeddedArtFetcher(
             retriever.release()
         }
     }.getOrNull()
+
+    companion object {
+        /** Don't read more than this many songs looking for an album's cover. */
+        private const val MAX_ALBUM_TRIES = 20
+
+        /** Which song holds each album's picture (uri null: none does), so the search runs once per album. */
+        private class AlbumArtSong(val uri: Uri?)
+        private val albumArtSong = ConcurrentHashMap<Long, AlbumArtSong>()
+
+        /** Forget what was found, e.g. after a rescan picked up new or changed files. */
+        fun clearAlbumCache() = albumArtSong.clear()
+    }
 
     class Factory(private val context: Context) : Fetcher.Factory<EmbeddedArt> {
         override fun create(data: EmbeddedArt, options: Options, imageLoader: ImageLoader): Fetcher =

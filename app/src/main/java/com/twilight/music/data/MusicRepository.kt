@@ -98,6 +98,7 @@ class MusicRepository(
     }
 
     suspend fun refresh() {
+        EmbeddedArtFetcher.clearAlbumCache()
         allSongs.value = withContext(Dispatchers.IO) { querySongs() }
     }
 

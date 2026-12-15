@@ -85,7 +85,7 @@ fun TabPage(content: @Composable () -> Unit) {
 
 /** Big bold page title used at the top of each tab. */
 @Composable
-fun LibraryHeader(title: String, subtitle: String, onSearch: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun LibraryHeader(title: String, subtitle: String?, onSearch: (() -> Unit)?, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
@@ -95,7 +95,9 @@ fun LibraryHeader(title: String, subtitle: String, onSearch: (() -> Unit)?, modi
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSurface)
-            Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (subtitle != null) {
+                Text(subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         if (onSearch != null) {
             FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(52.dp)) {

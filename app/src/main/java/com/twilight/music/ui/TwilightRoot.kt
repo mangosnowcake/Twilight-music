@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.graphics.Color
+import com.twilight.music.data.AppSettings
 import androidx.compose.ui.unit.dp
 import com.twilight.music.ui.components.fadingTopGlass
 import com.twilight.music.ui.components.glass
@@ -137,6 +138,17 @@ fun TwilightRoot() {
     // The tab you came from stays highlighted.
     var currentTab by rememberSaveable { mutableStateOf(Tab.Songs.route) }
     LaunchedEffect(route) { if (isTab && route != null) currentTab = route }
+    // Albums and Artists can be hidden in Settings; their pages stay reachable from songs and search.
+    val settings by LocalContext.current.container.settings.settings.collectAsStateWithLifecycle(AppSettings())
+    val visibleTabs = remember(settings.showAlbumsTab, settings.showArtistsTab) {
+        Tab.entries.filter {
+            when (it) {
+                Tab.Albums -> settings.showAlbumsTab
+                Tab.Artists -> settings.showArtistsTab
+                else -> true
+            }
+        }
+    }
     val currentSong = playerState.currentSongId?.let { library.songsById[it] }
 
     // The mini player and Now Playing are one surface that opens and closes (see ExpandablePlayer).
@@ -188,7 +200,7 @@ fun TwilightRoot() {
                         }
                         // The tab bar slides away as the player opens.
                         BottomBar(
-                            nav, currentTab,
+                            nav, currentTab, visibleTabs,
                             Modifier
                                 .graphicsLayer { translationY = sheet.fraction * size.height }
                                 // Frosted glass: lists scroll visibly behind the tab bar.
@@ -373,9 +385,9 @@ private fun NavHostController.popIfCurrent(entry: NavBackStackEntry) {
 }
 
 @Composable
-private fun BottomBar(nav: NavHostController, route: String?, modifier: Modifier = Modifier) {
+private fun BottomBar(nav: NavHostController, route: String?, tabs: List<Tab>, modifier: Modifier = Modifier) {
     ShortNavigationBar(modifier, containerColor = Color.Transparent) {
-        Tab.entries.forEach { tab ->
+        tabs.forEach { tab ->
             ShortNavigationBarItem(
                 selected = route == tab.route,
                 onClick = {
