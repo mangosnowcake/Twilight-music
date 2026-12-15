@@ -198,8 +198,10 @@ fun SettingsScreen() {
         }
         if (showFolders) MusicFoldersSheet(onDismiss = { showFolders = false })
 
+        // The installed version, e.g. "Twilight 1.1".
+        val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
         Text(
-            "Twilight 1.0",
+            "Twilight $version",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, top = 8.dp),
