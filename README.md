@@ -106,3 +106,11 @@ On Windows, run it from a short path (for example `subst B: <project folder>`, t
 the results are copied through file paths too long for Windows otherwise.
 
 </details>
+
+## License
+
+Twilight is free software, licensed under the [GNU General Public License v3.0](LICENSE). You're free
+to use, study, change and share it. If you share a modified version, it has to stay open source under
+the same license.
+
+Copyright © 2026 mangosnowcake
