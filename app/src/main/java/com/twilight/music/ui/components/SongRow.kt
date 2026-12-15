@@ -1,6 +1,9 @@
 package com.twilight.music.ui.components
 
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -60,7 +63,7 @@ data class SongActions(
     val onGoToArtist: ((Song) -> Unit)? = null,
     /** e.g. "Remove from playlist"; only shown where it makes sense. */
     val onRemove: ((Song) -> Unit)? = null,
-    val removeLabel: String = "Remove",
+    @StringRes val removeLabel: Int = R.string.remove,
 )
 
 @Composable
@@ -154,7 +157,7 @@ internal const val HIGHLIGHT_MS = 350
 /** The ⋮ button and the actions panel it opens (also opened by long-pressing the row). */
 @Composable
 fun SongMenu(song: Song, actions: SongActions, open: Boolean, onOpenChange: (Boolean) -> Unit) {
-    IconButton(onClick = { onOpenChange(true) }) { Icon(Icons.Rounded.MoreVert, contentDescription = "More options") }
+    IconButton(onClick = { onOpenChange(true) }) { Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options)) }
     // Opens as a frosted bottom panel, like the queue and sleep timer.
     if (open) SongActionsSheet(song, actions, onDismiss = { onOpenChange(false) })
 }

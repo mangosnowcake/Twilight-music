@@ -1,6 +1,9 @@
 package com.twilight.music.ui.player
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.twilight.music.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -123,12 +126,12 @@ fun QueueSheet(library: Library, playerState: PlayerState, onDismiss: () -> Unit
     // While a song is held, the sheet ignores drags, so moving a song down never pulls the sheet down.
     GlassBottomSheet(onDismissRequest = onDismiss, gesturesEnabled = reorder.draggingKey == null) {
         Text(
-            "Up next",
+            stringResource(R.string.up_next),
             style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.padding(start = 24.dp, bottom = 4.dp),
         )
         Text(
-            "${playerState.queueIds.size} songs in queue • drag ≡ to reorder",
+            pluralStringResource(R.plurals.queue_summary, playerState.queueIds.size, playerState.queueIds.size),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 24.dp, bottom = 12.dp),
@@ -191,12 +194,12 @@ fun QueueSheet(library: Library, playerState: PlayerState, onDismiss: () -> Unit
                             EqualizerBars(playerState.isPlaying, colors.primary, Modifier.padding(horizontal = 12.dp))
                         } else {
                             IconButton(onClick = { player.removeFromQueue(entry.position) }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Remove from queue")
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.remove_from_queue))
                             }
                         }
                         // The grab bar: press and drag up or down to move this song.
                         Box(Modifier.dragHandle(reorder, entry.uid).size(48.dp), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.DragHandle, contentDescription = "Drag to reorder", tint = colors.onSurfaceVariant)
+                            Icon(Icons.Rounded.DragHandle, contentDescription = stringResource(R.string.drag_to_reorder), tint = colors.onSurfaceVariant)
                         }
                     }
                 }

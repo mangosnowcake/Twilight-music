@@ -1,6 +1,18 @@
 package com.twilight.music.ui.settings
 
 import androidx.compose.foundation.background
+import android.app.Activity
+import com.twilight.music.data.AppLanguage
+import com.twilight.music.ui.components.GlassBottomSheet
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,15 +99,15 @@ fun SettingsScreen() {
             .verticalScroll(rememberScrollState())
             .padding(bottom = listBottomPadding(24.dp)),
     ) {
-        LibraryHeader("Settings", subtitle = null, onSearch = null)
+        LibraryHeader(stringResource(R.string.tab_settings), subtitle = null, onSearch = null)
 
         // ---- Appearance ----
-        Section("Appearance") {
-            Text("Theme", style = MaterialTheme.typography.titleMedium)
+        Section(stringResource(R.string.appearance)) {
+            Text(stringResource(R.string.theme), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             ThemePicker(settings.themeMode) { mode -> scope.launch { repo.setThemeMode(mode) } }
             Spacer(Modifier.height(20.dp))
-            Text("Color palette", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.color_palette), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(12.dp))
             PalettePicker(
                 selected = if (settings.dynamicColor && supportsDynamicColor) null else settings.palette,
@@ -105,46 +117,51 @@ fun SettingsScreen() {
                 Spacer(Modifier.height(16.dp))
                 SwitchRow(
                     icon = Icons.Rounded.Palette,
-                    title = "Colors from wallpaper",
+                    title = stringResource(R.string.colors_from_wallpaper),
                     checked = settings.dynamicColor,
                     onChange = { scope.launch { repo.setDynamicColor(it) } },
                 )
             }
         }
 
+        // ---- Language ----
+        Section(stringResource(R.string.language)) {
+            LanguageRow()
+        }
+
         // ---- Sleep timer ----
-        Section("Sleep timer") {
+        Section(stringResource(R.string.sleep_timer)) {
             CustomSleepTime(settings.customSleepMinutes) { scope.launch { repo.setCustomSleepMinutes(it) } }
             Spacer(Modifier.height(16.dp))
             SwitchRow(
                 icon = Icons.AutoMirrored.Rounded.VolumeDown,
-                title = "Fade out",
+                title = stringResource(R.string.fade_out),
                 checked = settings.sleepFadeOut,
                 onChange = { scope.launch { repo.setSleepFadeOut(it) } },
             )
         }
 
         // ---- Bottom bar ----
-        Section("Tabs") {
+        Section(stringResource(R.string.tabs)) {
             SwitchRow(
                 icon = Icons.Rounded.Album,
-                title = "Albums",
+                title = stringResource(R.string.tab_albums),
                 checked = settings.showAlbumsTab,
                 onChange = { scope.launch { repo.setShowAlbumsTab(it) } },
             )
             Spacer(Modifier.height(16.dp))
             SwitchRow(
                 icon = Icons.Rounded.Person,
-                title = "Artists",
+                title = stringResource(R.string.tab_artists),
                 checked = settings.showArtistsTab,
                 onChange = { scope.launch { repo.setShowArtistsTab(it) } },
             )
         }
 
         // ---- Library ----
-        Section("Library") {
+        Section(stringResource(R.string.library)) {
             Text(
-                "${plural(library.songs.size, "song")} • ${plural(library.albums.size, "album")} • ${plural(library.artists.size, "artist")}",
+                "${plural(library.songs.size, R.plurals.songs)} • ${plural(library.albums.size, R.plurals.albums)} • ${plural(library.artists.size, R.plurals.artists)}",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(Modifier.height(12.dp))
@@ -158,25 +175,25 @@ fun SettingsScreen() {
             ) {
                 Icon(Icons.Rounded.Refresh, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (scanning) "Scanning…" else "Rescan music")
+                Text(if (scanning) stringResource(R.string.scanning) else stringResource(R.string.rescan))
             }
         }
 
         // ---- Music folders ----
         val folders by container.music.folders.collectAsStateWithLifecycle()
         var showFolders by remember { mutableStateOf(false) }
-        Section("Music folders") {
+        Section(stringResource(R.string.music_folders)) {
             val included = folders.count { it.path !in settings.excludedFolders }
             Text(
-                if (folders.isEmpty()) "No music folders found"
-                else "$included of ${plural(folders.size, "folder")} included",
+                if (folders.isEmpty()) stringResource(R.string.no_folders)
+                else stringResource(R.string.folders_included, included, plural(folders.size, R.plurals.folders)),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Spacer(Modifier.height(12.dp))
             FilledTonalButton(onClick = { showFolders = true }, enabled = folders.isNotEmpty()) {
                 Icon(Icons.Rounded.FolderOpen, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Choose folders")
+                Text(stringResource(R.string.choose_folders))
             }
         }
         if (showFolders) MusicFoldersSheet(onDismiss = { showFolders = false })
@@ -212,9 +229,9 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun ThemePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     val options = listOf(
-        Triple(ThemeMode.System, "Auto", Icons.Rounded.BrightnessAuto),
-        Triple(ThemeMode.Light, "Light", Icons.Rounded.LightMode),
-        Triple(ThemeMode.Dark, "Dark", Icons.Rounded.DarkMode),
+        Triple(ThemeMode.System, stringResource(R.string.theme_auto), Icons.Rounded.BrightnessAuto),
+        Triple(ThemeMode.Light, stringResource(R.string.theme_light), Icons.Rounded.LightMode),
+        Triple(ThemeMode.Dark, stringResource(R.string.theme_dark), Icons.Rounded.DarkMode),
     )
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
         options.forEachIndexed { index, (mode, label, icon) ->
@@ -245,14 +262,16 @@ private fun PalettePicker(selected: String?, onSelect: (TwilightPalette) -> Unit
         items(TwilightPalette.entries) { palette ->
             val isSelected = palette.name == selected
             val colors = palette.swatch(dark)
+            val name = stringResource(palette.labelRes)
+            val description = stringResource(R.string.palette_desc, name)
             Box(
                 Modifier
                     .size(60.dp)
                     .clip(CircleShape)
                     .then(if (isSelected) Modifier.border(3.dp, ring, CircleShape) else Modifier)
-                    .clickable(onClickLabel = "Use ${palette.label} colors") { onSelect(palette) }
+                    .clickable(onClickLabel = stringResource(R.string.palette_use, name)) { onSelect(palette) }
                     .semantics {
-                        contentDescription = "${palette.label} palette"
+                        contentDescription = description
                         this.selected = isSelected
                     }
                     .padding(if (isSelected) 7.dp else 3.dp),
@@ -290,20 +309,20 @@ private fun CustomSleepTime(minutes: Int, onChange: (Int) -> Unit) {
     LaunchedEffect(minutes) { value = minutes.toFloat() }
     val shown = value.roundToInt()
 
-    Text("Custom timer length", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.custom_timer_length), style = MaterialTheme.typography.titleMedium)
     Spacer(Modifier.height(12.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         FilledTonalIconButton(onClick = { onChange((shown - 1).coerceAtLeast(1)) }) {
-            Icon(Icons.Rounded.Remove, contentDescription = "One minute less")
+            Icon(Icons.Rounded.Remove, contentDescription = stringResource(R.string.one_minute_less))
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
             Text(
-                if (shown >= 60) "${shown / 60} h ${shown % 60} min" else "$shown min",
+                if (shown >= 60) stringResource(R.string.hours_minutes, shown / 60, shown % 60) else stringResource(R.string.minutes, shown),
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
         FilledTonalIconButton(onClick = { onChange((shown + 1).coerceAtMost(MAX_MINUTES)) }) {
-            Icon(Icons.Rounded.Add, contentDescription = "One minute more")
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.one_minute_more))
         }
     }
     Slider(
@@ -315,3 +334,72 @@ private fun CustomSleepTime(minutes: Int, onChange: (Int) -> Unit) {
 }
 
 private const val MAX_MINUTES = 180
+
+/** The app's language: shows the current choice; tapping opens the list. */
+@Composable
+private fun LanguageRow() {
+    val context = LocalContext.current
+    val current = remember { AppLanguage.current(context) }
+    val currentOption = AppLanguage.options.firstOrNull { it.tag == current } ?: AppLanguage.options.first()
+    var open by remember { mutableStateOf(false) }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable { open = true }
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.Language, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(16.dp))
+        Text(optionLabel(currentOption), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (open) {
+        LanguageSheet(
+            selected = current,
+            onSelect = { tag ->
+                open = false
+                if (tag != current) (context as? Activity)?.let { AppLanguage.set(it, tag) }
+            },
+            onDismiss = { open = false },
+        )
+    }
+}
+
+/** The language list, in a frosted bottom panel. Each language is written in its own language. */
+@Composable
+private fun LanguageSheet(selected: String?, onSelect: (String?) -> Unit, onDismiss: () -> Unit) {
+    GlassBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+            Text(
+                stringResource(R.string.language),
+                style = MaterialTheme.typography.headlineSmall,
+                modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+            )
+            AppLanguage.options.forEach { option ->
+                val isSelected = option.tag == selected
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clip(MaterialTheme.shapes.large)
+                        .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(option.tag) }
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = isSelected, onClick = null)
+                    Spacer(Modifier.width(16.dp))
+                    Text(optionLabel(option), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+    }
+}
+
+/** A language's name; "Device default" is shown in the phone's language rather than the app's. */
+@Composable
+private fun optionLabel(option: AppLanguage.Option): String {
+    val context = LocalContext.current
+    return if (option.tag == null) remember(context) { AppLanguage.phoneDefaultLabel(context) } else stringResource(option.label)
+}

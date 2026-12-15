@@ -1,6 +1,8 @@
 package com.twilight.music.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +48,7 @@ import kotlinx.coroutines.launch
 fun SongActionsSheet(song: Song, actions: SongActions, onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    // Slide the panel away first, then act (so e.g. "Add to playlist" opens its own panel cleanly).
+    // Slide the panel away first, then act (so e.g. stringResource(R.string.action_add_to_playlist) opens its own panel cleanly).
     fun run(action: (Song) -> Unit) {
         scope.launch { sheetState.hide() }.invokeOnCompletion {
             onDismiss()
@@ -55,12 +57,12 @@ fun SongActionsSheet(song: Song, actions: SongActions, onDismiss: () -> Unit) {
     }
 
     val items = buildList {
-        actions.onPlayNext?.let { add(Triple("Play next", Icons.AutoMirrored.Rounded.QueueMusic, it)) }
-        actions.onAddToQueue?.let { add(Triple("Add to queue", Icons.Rounded.AddToQueue, it)) }
-        actions.onAddToPlaylist?.let { add(Triple("Add to playlist", Icons.AutoMirrored.Rounded.PlaylistAdd, it)) }
-        actions.onEditCover?.let { add(Triple("Edit cover", Icons.Rounded.Image, it)) }
-        actions.onGoToAlbum?.let { add(Triple("Go to album", Icons.Rounded.Album, it)) }
-        actions.onGoToArtist?.let { add(Triple("Go to artist", Icons.Rounded.Person, it)) }
+        actions.onPlayNext?.let { add(Triple(stringResource(R.string.action_play_next), Icons.AutoMirrored.Rounded.QueueMusic, it)) }
+        actions.onAddToQueue?.let { add(Triple(stringResource(R.string.action_add_to_queue), Icons.Rounded.AddToQueue, it)) }
+        actions.onAddToPlaylist?.let { add(Triple(stringResource(R.string.action_add_to_playlist), Icons.AutoMirrored.Rounded.PlaylistAdd, it)) }
+        actions.onEditCover?.let { add(Triple(stringResource(R.string.action_edit_cover), Icons.Rounded.Image, it)) }
+        actions.onGoToAlbum?.let { add(Triple(stringResource(R.string.action_go_to_album), Icons.Rounded.Album, it)) }
+        actions.onGoToArtist?.let { add(Triple(stringResource(R.string.action_go_to_artist), Icons.Rounded.Person, it)) }
     }
 
     GlassBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
@@ -83,7 +85,7 @@ fun SongActionsSheet(song: Song, actions: SongActions, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             items.forEach { (label, icon, action) -> ActionRow(label, icon, destructive = false) { run(action) } }
-            actions.onRemove?.let { action -> ActionRow(actions.removeLabel, Icons.Rounded.RemoveCircleOutline, destructive = true) { run(action) } }
+            actions.onRemove?.let { action -> ActionRow(stringResource(actions.removeLabel), Icons.Rounded.RemoveCircleOutline, destructive = true) { run(action) } }
         }
     }
 }

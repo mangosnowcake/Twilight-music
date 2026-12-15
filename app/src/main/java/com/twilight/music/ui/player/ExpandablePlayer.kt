@@ -1,6 +1,8 @@
 package com.twilight.music.ui.player
 
 import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -494,12 +496,12 @@ fun ExpandablePlayer(
                         Modifier.height(badgeHeight).padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Rounded.Bedtime, contentDescription = "Sleep timer", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Bedtime, contentDescription = stringResource(R.string.sleep_timer), modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
                             when (sleepState) {
                                 is SleepTimerState.Running -> formatDuration(remaining)
-                                else -> "End of song"
+                                else -> stringResource(R.string.end_of_song)
                             },
                             style = MaterialTheme.typography.labelLarge,
                         )

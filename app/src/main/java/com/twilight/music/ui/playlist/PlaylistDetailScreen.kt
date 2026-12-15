@@ -1,6 +1,8 @@
 package com.twilight.music.ui.playlist
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -150,7 +152,7 @@ fun PlaylistDetailScreen(
     val rowActions = actions.copy(
         onAddToPlaylist = null,
         onRemove = { song -> scope.launch { container.playlists.removeSong(playlist.id, song.id) } },
-        removeLabel = "Remove from playlist",
+        removeLabel = R.string.remove_from_playlist,
     )
 
     LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = listBottomPadding())) {
@@ -159,7 +161,7 @@ fun PlaylistDetailScreen(
                 Modifier.zIndex(1f).fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 Spacer(Modifier.weight(1f))
                 AnimatedContent(
                     targetState = editing,
@@ -170,12 +172,12 @@ fun PlaylistDetailScreen(
                         Button(onClick = { editing = false }) {
                             Icon(Icons.Rounded.Check, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Done")
+                            Text(stringResource(R.string.done))
                         }
                     } else {
                         // Pen button: turns on edit mode (cover, name, order, remove songs, delete).
                         FilledTonalIconButton(onClick = { editing = true }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Edit playlist")
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit_playlist))
                         }
                     }
                 }
@@ -204,7 +206,7 @@ fun PlaylistDetailScreen(
                             Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Rounded.Image, null, Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Edit", style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.edit), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
@@ -228,20 +230,20 @@ fun PlaylistDetailScreen(
                         Spacer(Modifier.width(8.dp))
                         Icon(
                             Icons.Rounded.DriveFileRenameOutline,
-                            contentDescription = "Rename playlist",
+                            contentDescription = stringResource(R.string.rename_playlist),
                             tint = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
                 Text(
-                    "${plural(songs.size, "song")} • ${formatDuration(songs.sumOf { it.durationMs })}",
+                    "${plural(songs.size, R.plurals.songs)} • ${formatDuration(songs.sumOf { it.durationMs })}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(20.dp))
                 if (editing) {
                     Text(
-                        "Tap the cover or name to change them • drag ≡ to reorder",
+                        stringResource(R.string.playlist_edit_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.height(56.dp).padding(top = 16.dp),
@@ -255,7 +257,7 @@ fun PlaylistDetailScreen(
                         ) {
                             Icon(Icons.Rounded.PlayArrow, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Play", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.play), style = MaterialTheme.typography.titleMedium)
                         }
                         FilledTonalButton(
                             onClick = { player.playSongs(songs, shuffle = true) },
@@ -264,7 +266,7 @@ fun PlaylistDetailScreen(
                         ) {
                             Icon(Icons.Rounded.Shuffle, null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Shuffle", style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.shuffle), style = MaterialTheme.typography.titleMedium)
                         }
                     }
                 }
@@ -274,7 +276,7 @@ fun PlaylistDetailScreen(
         if (songs.isEmpty()) {
             item(key = "empty") {
                 Text(
-                    "This playlist is empty. Add songs from any song's ⋮ menu or from the Now Playing screen.",
+                    stringResource(R.string.playlist_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -321,7 +323,7 @@ fun PlaylistDetailScreen(
                     ) {
                         Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(20.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text("Delete playlist")
+                        Text(stringResource(R.string.delete_playlist))
                     }
                 }
             }
@@ -330,9 +332,9 @@ fun PlaylistDetailScreen(
 
     if (renaming) {
         NameDialog(
-            title = "Rename playlist",
+            title = stringResource(R.string.rename_playlist),
             initial = playlist.name,
-            confirmLabel = "Rename",
+            confirmLabel = stringResource(R.string.rename),
             onDismiss = { renaming = false },
             onConfirm = { name ->
                 renaming = false
@@ -379,15 +381,16 @@ private fun HoldToDeleteDialog(name: String, onDismiss: () -> Unit, onDelete: ()
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.DeleteOutline, null, tint = colors.error) },
-        title = { Text("Delete “$name”?", textAlign = TextAlign.Center) },
+        title = { Text(stringResource(R.string.delete_playlist_title, name), textAlign = TextAlign.Center) },
         text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    "The playlist and its custom cover will be removed. Your songs stay on your phone.",
+                    stringResource(R.string.delete_playlist_body),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(20.dp))
                 // Hold-to-delete button: fills with red while pressed.
+                val holdDescription = stringResource(R.string.hold_to_delete_desc)
                 BoxWithConstraints(
                     Modifier
                         .fillMaxWidth()
@@ -402,12 +405,12 @@ private fun HoldToDeleteDialog(name: String, onDismiss: () -> Unit, onDelete: ()
                                 holding = false
                             })
                         }
-                        .semantics { contentDescription = "Hold to delete playlist" },
+                        .semantics { contentDescription = holdDescription },
                     contentAlignment = Alignment.Center,
                 ) {
                     // Label drawn twice: once on the empty part, once in the fill (clipped to it),
                     // so the text stays readable on both colors at every point of the fill.
-                    val label = if (holding) "Keep holding…" else "Hold to delete"
+                    val label = if (holding) stringResource(R.string.keep_holding) else stringResource(R.string.hold_to_delete)
                     HoldLabel(label, colors.onErrorContainer, Modifier.fillMaxSize())
                     Box(
                         Modifier
@@ -423,7 +426,7 @@ private fun HoldToDeleteDialog(name: String, onDismiss: () -> Unit, onDelete: ()
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -455,7 +458,7 @@ private fun EditableSongRow(
     ) {
         Row(Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onRemove) {
-                Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = "Remove ${song.title}", tint = colors.error)
+                Icon(Icons.Rounded.RemoveCircleOutline, contentDescription = stringResource(R.string.remove_song, song.title), tint = colors.error)
             }
             Artwork(LocalCovers.current.artworkFor(song), Modifier.size(48.dp), MaterialTheme.shapes.medium)
             Spacer(Modifier.width(12.dp))
@@ -471,7 +474,7 @@ private fun EditableSongRow(
             }
             // The grab bar: press and drag up or down.
             Box(handle.size(48.dp), contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.DragHandle, contentDescription = "Drag to reorder", tint = colors.onSurfaceVariant)
+                Icon(Icons.Rounded.DragHandle, contentDescription = stringResource(R.string.drag_to_reorder), tint = colors.onSurfaceVariant)
             }
         }
     }

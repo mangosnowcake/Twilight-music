@@ -1,6 +1,8 @@
 package com.twilight.music.ui.player
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
@@ -245,17 +247,17 @@ fun NowPlayingScreen(
             // Top bar
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onCollapse) {
-                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Close player", modifier = Modifier.size(30.dp))
+                    Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = stringResource(R.string.close_player), modifier = Modifier.size(30.dp))
                 }
                 // Fixed heights everywhere around the cover: Japanese, Chinese, Korean or emoji text uses
                 // fonts with taller lines, which would otherwise squeeze the cover and shift it up.
                 Column(Modifier.weight(1f).height(44.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    FixedLineText("PLAYING FROM", MaterialTheme.typography.labelSmall, colors.onSurfaceVariant, 16.dp)
+                    FixedLineText(stringResource(R.string.playing_from), MaterialTheme.typography.labelSmall, colors.onSurfaceVariant, 16.dp)
                     SongText(song.album, songChanging, MaterialTheme.typography.labelLarge, LocalContentColor.current, 24.dp)
                 }
                 // Mirrors the close button on the left.
                 IconButton(onClick = { onAddToPlaylist(song) }) {
-                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = "Add to playlist")
+                    Icon(Icons.AutoMirrored.Rounded.PlaylistAdd, contentDescription = stringResource(R.string.action_add_to_playlist))
                 }
             }
 
@@ -277,7 +279,7 @@ fun NowPlayingScreen(
                     SongText(
                         song.artist, songChanging, MaterialTheme.typography.titleMedium, colors.onSurfaceVariant, 28.dp,
                         alignStart = true,
-                        textModifier = Modifier.clickable(onClickLabel = "Go to artist") { onArtist(song) },
+                        textModifier = Modifier.clickable(onClickLabel = stringResource(R.string.action_go_to_artist)) { onArtist(song) },
                     )
                 }
                 Spacer(Modifier.width(8.dp))
@@ -307,24 +309,24 @@ fun NowPlayingScreen(
             ) {
                 ModeToggle(
                     icon = Icons.Rounded.Shuffle,
-                    label = "Shuffle",
+                    label = stringResource(R.string.shuffle),
                     on = playerState.shuffle,
                     onClick = player::toggleShuffle,
                 )
 
                 IconButton(onClick = onPreviousClick, modifier = Modifier.size(64.dp), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(40.dp))
+                    Icon(Icons.Rounded.SkipPrevious, contentDescription = stringResource(R.string.previous), modifier = Modifier.size(40.dp))
                 }
 
                 PlayPauseButton(playerState.isPlaying, player::togglePlayPause, 84.dp)
 
                 IconButton(onClick = onNextClick, modifier = Modifier.size(64.dp), shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Rounded.SkipNext, contentDescription = "Next", modifier = Modifier.size(40.dp))
+                    Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.next), modifier = Modifier.size(40.dp))
                 }
 
                 ModeToggle(
                     icon = if (playerState.repeatMode == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
-                    label = "Repeat",
+                    label = stringResource(R.string.repeat),
                     on = playerState.repeatMode != Player.REPEAT_MODE_OFF,
                     onClick = player::cycleRepeat,
                 )
@@ -353,7 +355,7 @@ fun NowPlayingScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.QueueMusic, null, Modifier.size(20.dp))
                     Spacer(Modifier.size(8.dp))
-                    Text("Queue")
+                    Text(stringResource(R.string.queue))
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -370,13 +372,13 @@ private fun PositionText(position: State<Long>) {
     Text(formatDuration(position.value), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
-/** "Sleep timer", "12:34" or "End of song". */
+/** stringResource(R.string.sleep_timer), "12:34" or stringResource(R.string.end_of_song). */
 @Composable
 private fun sleepLabel(state: SleepTimerState): String {
     val remaining = rememberSleepRemaining(state)
     return when (state) {
-        SleepTimerState.Off -> "Sleep timer"
-        SleepTimerState.EndOfTrack -> "End of song"
+        SleepTimerState.Off -> stringResource(R.string.sleep_timer)
+        SleepTimerState.EndOfTrack -> stringResource(R.string.end_of_song)
         is SleepTimerState.Running -> formatDuration(remaining)
     }
 }
@@ -542,7 +544,7 @@ private fun LikeButton(liked: Boolean, onClick: () -> Unit) {
         ) {
             Icon(
                 if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                contentDescription = if (liked) "Remove from liked songs" else "Like",
+                contentDescription = if (liked) stringResource(R.string.unlike) else stringResource(R.string.like),
                 tint = tint,
                 modifier = Modifier
                     .size(28.dp)
@@ -568,12 +570,13 @@ private fun ModeToggle(icon: ImageVector, label: String, on: Boolean, onClick: (
     val colors = MaterialTheme.colorScheme
     val tint by animateColorAsState(if (on) colors.primary else colors.onSurfaceVariant, tween(200), label = "modeTint")
     val dot by animateFloatAsState(if (on) 1f else 0f, tween(200), label = "modeDot")
+    val state = stringResource(if (on) R.string.state_on else R.string.state_off)
     IconButton(
         onClick = onClick,
         modifier = Modifier
             .size(48.dp)
             .semantics {
-                stateDescription = if (on) "On" else "Off"
+                stateDescription = state
             },
     ) {
         Box(contentAlignment = Alignment.Center) {

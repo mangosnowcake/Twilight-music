@@ -1,6 +1,8 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,7 +39,7 @@ import com.twilight.music.ui.components.LocalCovers
 import com.twilight.music.ui.components.LocalOpenPlayer
 
 /**
- * "Liked songs" at the top of the Songs page: a sideways row of covers, newest like first.
+ * stringResource(R.string.liked_songs) at the top of the Songs page: a sideways row of covers, newest like first.
  * Tapping one plays your liked songs from there; the button plays them all.
  */
 @Composable
@@ -64,11 +66,11 @@ fun LikedSection(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text("Liked songs", style = MaterialTheme.typography.titleLarge)
-                Text(plural(songs.size, "song"), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Text(stringResource(R.string.liked_songs), style = MaterialTheme.typography.titleLarge)
+                Text(plural(songs.size, R.plurals.songs), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
             FilledTonalIconButton(onClick = { onPlay(0) }) {
-                Icon(Icons.Rounded.PlayArrow, contentDescription = "Play liked songs")
+                Icon(Icons.Rounded.PlayArrow, contentDescription = stringResource(R.string.play_liked))
             }
         }
         LazyRow(

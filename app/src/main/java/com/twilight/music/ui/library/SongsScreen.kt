@@ -1,6 +1,8 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -72,7 +74,7 @@ fun SongsScreen(
 
     if (songs.isEmpty()) {
         Box(Modifier.fillMaxSize()) {
-            LibraryHeader("Songs", "Your library", onSearch)
+            LibraryHeader(stringResource(R.string.tab_songs), stringResource(R.string.your_library), onSearch)
             LoadingOrEmpty(library.loaded)
         }
         return
@@ -80,7 +82,7 @@ fun SongsScreen(
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = listBottomPadding())) {
         item(key = "header") {
-            LibraryHeader("Songs", plural(songs.size, "song"), onSearch)
+            LibraryHeader(stringResource(R.string.tab_songs), plural(songs.size, R.plurals.songs), onSearch)
         }
         if (likedSongs.isNotEmpty()) {
             item(key = "liked") {
@@ -104,14 +106,15 @@ fun SongsScreen(
                 ) {
                     Icon(Icons.Rounded.Shuffle, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Shuffle all")
+                    Text(stringResource(R.string.shuffle_all))
                 }
                 val sortMenu = rememberGlassMenu()
+                val context = LocalContext.current
                 FilledTonalButton(
                     onClick = {
                         sortMenu.open(
                             SongSort.entries.map { option ->
-                                GlassMenuItem(option.label, selected = option == sort) {
+                                GlassMenuItem(context.getString(option.labelRes), selected = option == sort) {
                                     scope.launch { container.settings.setSongSort(option) }
                                 }
                             },
@@ -121,7 +124,7 @@ fun SongsScreen(
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.Sort, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(sort.label)
+                    Text(stringResource(sort.labelRes))
                 }
             }
         }

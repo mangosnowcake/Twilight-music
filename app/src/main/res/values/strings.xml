@@ -1,3 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Twilight</string>
+    <string name="app_name" translatable="false">Twilight</string>
+    <!-- The app's own palette keeps its name in every language. -->
+    <string name="palette_twilight" translatable="false">Twilight</string>
+    <!-- Language names are always shown in their own language. -->
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_ja" translatable="false">日本語</string>
+    <string name="language_zh_hant" translatable="false">繁體中文</string>
+    <string name="language_zh_hans" translatable="false">简体中文</string>
+    <string name="language_ko" translatable="false">한국어</string>
+
+    <string name="tab_songs">Songs</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="tab_settings">Settings</string>
+    <string name="your_library">Your library</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="shuffle_all">Shuffle all</string>
+    <string name="repeat">Repeat</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="clear">Clear</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="edit">Edit</string>
+    <string name="remove">Remove</string>
+    <string name="save">Save</string>
+    <string name="saving">Saving…</string>
+    <string name="create">Create</string>
+    <string name="rename">Rename</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
+    <string name="more_options">More options</string>
+    <string name="sort_title">Title</string>
+    <string name="sort_artist">Artist</string>
+    <string name="sort_album">Album</string>
+    <string name="sort_recently_added">Recently added</string>
+    <string name="sort_duration">Duration</string>
+    <string name="palette_dusk">Dusk</string>
+    <string name="palette_ocean">Ocean</string>
+    <string name="palette_sage">Sage</string>
+    <string name="palette_peach">Peach</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_slate">Slate</string>
+    <string name="palette_use">Use %1$s colors</string>
+    <string name="palette_desc">%1$s palette</string>
+    <string name="permission_title">Let\'s find your music</string>
+    <string name="permission_body">Twilight plays the songs stored on your phone. Allow access to your audio files to get started.</string>
+    <string name="permission_body_denied">Twilight needs access to audio files to build your library. You can also allow it in system Settings › Apps › Twilight › Permissions.</string>
+    <string name="permission_allow">Allow access</string>
+    <string name="unknown_title">Unknown title</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="phone_storage">Phone storage</string>
+    <string name="default_playlist_name">My playlist</string>
+    <string name="action_play_next">Play next</string>
+    <string name="action_add_to_queue">Add to queue</string>
+    <string name="action_add_to_playlist">Add to playlist</string>
+    <string name="action_edit_cover">Edit cover</string>
+    <string name="action_go_to_album">Go to album</string>
+    <string name="action_go_to_artist">Go to artist</string>
+    <string name="remove_from_playlist">Remove from playlist</string>
+    <string name="cover_album">Album cover</string>
+    <string name="cover_playlist">Playlist cover</string>
+    <string name="cover_song">Song cover</string>
+    <string name="cover_pick_title">Pick any picture</string>
+    <string name="cover_pick_body">Then crop, zoom and rotate it into a cover.</string>
+    <string name="cover_choose">Choose picture</string>
+    <string name="cover_remove_custom">Remove custom cover</string>
+    <string name="cover_rotate_left">Rotate left</string>
+    <string name="cover_rotate_right">Rotate right</string>
+    <string name="cover_flip">Flip</string>
+    <string name="cover_reset">Reset</string>
+    <string name="cover_new_photo">New photo</string>
+    <string name="cover_straighten">Straighten</string>
+    <string name="cover_reset_angle">Reset angle</string>
+    <string name="cover_zoom">Zoom</string>
+    <string name="cover_reset_zoom">Reset zoom</string>
+    <string name="cover_hint_album">Used for every song in this album that has no cover of its own.</string>
+    <string name="cover_hint">Pinch to zoom, drag to move, twist to rotate. Double-tap resets.</string>
+    <string name="edit_album_cover">Edit album cover</string>
+    <string name="no_music_title">No music yet</string>
+    <string name="no_music_body">Copy some MP3 or other audio files to your phone and they\'ll show up here.</string>
+    <string name="liked_songs">Liked songs</string>
+    <string name="play_liked">Play liked songs</string>
+    <string name="search_hint">Songs, albums, artists</string>
+    <string name="search_none">Nothing matches “%1$s”</string>
+    <string name="close_player">Close player</string>
+    <string name="playing_from">PLAYING FROM</string>
+    <string name="queue">Queue</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="end_of_song">End of song</string>
+    <string name="like">Like</string>
+    <string name="unlike">Remove from liked songs</string>
+    <string name="up_next">Up next</string>
+    <string name="remove_from_queue">Remove from queue</string>
+    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="seek_forward">+%1$d s</string>
+    <string name="seek_back">−%1$d s</string>
+    <string name="sleep_stops_after_song">Music stops after this song</string>
+    <string name="sleep_turn_off_timer">Turn off timer</string>
+    <string name="sleep_pauses">Music pauses when the time is up.</string>
+    <string name="sleep_pauses_fade">Music pauses when the time is up, fading out gently.</string>
+    <string name="sleep_change_custom">Change your custom time in Settings</string>
+    <string name="sleep_stops_in">Music stops in</string>
+    <string name="sleep_add_5">+5 min</string>
+    <string name="sleep_add_15">+15 min</string>
+    <string name="turn_off">Turn off</string>
+    <string name="minutes">%1$d min</string>
+    <string name="hours">%1$d h</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+    <string name="sleep_custom">Custom · %1$d min</string>
+    <string name="added_to">Added to %1$s</string>
+    <string name="already_in">Already in %1$s</string>
+    <string name="new_playlist">New playlist</string>
+    <string name="already_added">Already added</string>
+    <string name="edit_playlist">Edit playlist</string>
+    <string name="rename_playlist">Rename playlist</string>
+    <string name="playlist_edit_hint">Tap the cover or name to change them • drag ≡ to reorder</string>
+    <string name="playlist_empty">This playlist is empty. Add songs from any song\'s ⋮ menu or from the Now Playing screen.</string>
+    <string name="delete_playlist">Delete playlist</string>
+    <string name="delete_playlist_title">Delete “%1$s”?</string>
+    <string name="delete_playlist_body">The playlist and its custom cover will be removed. Your songs stay on your phone.</string>
+    <string name="hold_to_delete_desc">Hold to delete playlist</string>
+    <string name="keep_holding">Keep holding…</string>
+    <string name="hold_to_delete">Hold to delete</string>
+    <string name="remove_song">Remove %1$s</string>
+    <string name="your_mixes">Your mixes</string>
+    <string name="no_playlists">No playlists yet</string>
+    <string name="no_playlists_body">Create one, then add songs from any song\'s ⋮ menu.</string>
+    <string name="playlist_name">Playlist name</string>
+    <string name="music_folders">Music folders</string>
+    <string name="music_folders_body">Switch off folders you don\'t want in your library, like voice notes or ringtones. Files stay on your phone.</string>
+    <string name="select_all">Select all</string>
+    <string name="select_none">Select none</string>
+    <string name="no_folders_yet">No music folders found yet.</string>
+    <string name="no_folders">No music folders found</string>
+    <string name="folders_included">%1$d of %2$s included</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="color_palette">Color palette</string>
+    <string name="colors_from_wallpaper">Colors from wallpaper</string>
+    <string name="fade_out">Fade out</string>
+    <string name="tabs">Tabs</string>
+    <string name="library">Library</string>
+    <string name="rescan">Rescan music</string>
+    <string name="scanning">Scanning…</string>
+    <string name="choose_folders">Choose folders</string>
+    <string name="custom_timer_length">Custom timer length</string>
+    <string name="one_minute_less">One minute less</string>
+    <string name="one_minute_more">One minute more</string>
+    <string name="language">Language</string>
+    <string name="language_system">Device default</string>
+
+    <plurals name="songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="albums">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <plurals name="artists">
+        <item quantity="one">%d artist</item>
+        <item quantity="other">%d artists</item>
+    </plurals>
+    <plurals name="playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <plurals name="queue_summary">
+        <item quantity="one">%d song in queue • drag ≡ to reorder</item>
+        <item quantity="other">%d songs in queue • drag ≡ to reorder</item>
+    </plurals>
 </resources>

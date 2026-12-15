@@ -1,6 +1,7 @@
 package com.twilight.music.data
 
 import android.content.Context
+import com.twilight.music.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,7 @@ fun Playlist.songsIn(library: Library): List<Song> = songIds.mapNotNull { librar
  * Every change is saved straight away.
  */
 class PlaylistRepository(context: Context, scope: CoroutineScope) {
+    private val appContext = context.applicationContext
     private val file = File(context.filesDir, "playlists.json")
     private val mutex = Mutex()
 
@@ -44,7 +46,7 @@ class PlaylistRepository(context: Context, scope: CoroutineScope) {
         var newId = 0L
         update { list ->
             newId = (list.maxOfOrNull { it.id } ?: 0L) + 1
-            list + Playlist(newId, name.trim().ifEmpty { "My playlist" }, songIds.distinct(), System.currentTimeMillis())
+            list + Playlist(newId, name.trim().ifEmpty { AppLanguage.localized(appContext).getString(R.string.default_playlist_name) }, songIds.distinct(), System.currentTimeMillis())
         }
         return newId
     }

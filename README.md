@@ -46,6 +46,7 @@ try it, fork it or suggest changes.
   colors
 - Light and dark themes
 - Show or hide the Albums and Artists tabs
+- English, Japanese, Traditional Chinese, Simplified Chinese and Korean: follows your phone's language, or pick one in Settings
 - Playlists with their own covers, reordering and editing
 
 ## Install
@@ -61,6 +62,14 @@ there and every supported phone looks the same. Tested on Android 12 and Android
 - **Android 12 and newer:** everything, including the full blur effects and "Colors from wallpaper"
 - **Android 13 and newer:** also a themed (monochrome) home screen icon, if you turn on themed icons
 - **Android 11 and older:** not supported; the app can't be installed
+
+## Translations
+
+All of the app's text lives in `app/src/main/res/values*/strings.xml`: `values/` is English, and each
+other folder is one language (`values-ja`, `values-ko`, `values-b+zh+Hant`, `values-b+zh+Hans`).
+Corrections and new languages are welcome. To add a language, copy `values/strings.xml` into a new
+`values-<language>` folder, translate it, and add the language to `res/xml/locales_config.xml` and
+`AppLanguage.kt`.
 
 ## Build it yourself
 

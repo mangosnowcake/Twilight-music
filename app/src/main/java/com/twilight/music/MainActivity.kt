@@ -1,6 +1,10 @@
 package com.twilight.music
 
 import android.Manifest
+import android.content.Context
+import com.twilight.music.data.AppLanguage
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -51,9 +55,15 @@ import com.twilight.music.ui.TwilightRoot
 import com.twilight.music.ui.theme.TwilightTheme
 
 class MainActivity : ComponentActivity() {
+    // Android 12: apply the language picked in Settings (newer versions do it themselves).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.localized(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        container.music.refreshIfLanguageChanged()
         val container = container
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -125,22 +135,22 @@ private fun PermissionGate(content: @Composable () -> Unit) {
             Spacer(Modifier.height(32.dp))
             // Explicit color: this screen sits outside any Surface, so the default text color would be black.
             Text(
-                "Let's find your music",
+                stringResource(R.string.permission_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                if (askedOnce) "Twilight needs access to audio files to build your library. You can also allow it in system Settings › Apps › Twilight › Permissions."
-                else "Twilight plays the songs stored on your phone. Allow access to your audio files to get started.",
+                if (askedOnce) stringResource(R.string.permission_body_denied)
+                else stringResource(R.string.permission_body),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(32.dp))
             Button(onClick = { launcher.launch(permissions) }, modifier = Modifier.height(56.dp)) {
-                Text("Allow access", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.permission_allow), style = MaterialTheme.typography.titleMedium)
             }
         }
     }

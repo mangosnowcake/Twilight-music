@@ -1,6 +1,8 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,7 +62,7 @@ private fun BackRow(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
         Modifier.zIndex(1f).fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back)) }
         Spacer(Modifier.weight(1f))
         trailing()
     }
@@ -73,12 +75,12 @@ private fun PlayShuffleButtons(songs: List<Song>) {
         Button(onClick = { player.playSongs(songs) }, modifier = Modifier.height(56.dp).widthIn(min = 140.dp)) {
             Icon(Icons.Rounded.PlayArrow, null)
             Spacer(Modifier.width(8.dp))
-            Text("Play", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.play), style = MaterialTheme.typography.titleMedium)
         }
         FilledTonalButton(onClick = { player.playSongs(songs, shuffle = true) }, modifier = Modifier.height(56.dp).widthIn(min = 140.dp)) {
             Icon(Icons.Rounded.Shuffle, null)
             Spacer(Modifier.width(8.dp))
-            Text("Shuffle", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.shuffle), style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -97,7 +99,7 @@ fun AlbumDetailScreen(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = listBottomPadding())) {
         item {
             BackRow(onBack) {
-                FilledTonalIconButton(onClick = onEditCover) { Icon(Icons.Rounded.Edit, contentDescription = "Edit album cover") }
+                FilledTonalIconButton(onClick = onEditCover) { Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.edit_album_cover)) }
             }
         }
         item {
@@ -115,7 +117,7 @@ fun AlbumDetailScreen(
                 Text(
                     listOfNotNull(
                         album.year.takeIf { it > 0 }?.toString(),
-                        plural(album.songs.size, "song"),
+                        plural(album.songs.size, R.plurals.songs),
                         formatDuration(album.durationMs),
                     ).joinToString(" • "),
                     style = MaterialTheme.typography.bodyMedium,
@@ -173,7 +175,7 @@ fun ArtistDetailScreen(
                 Spacer(Modifier.height(20.dp))
                 Text(artist.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Text(
-                    "${plural(artist.albums.size, "album")} • ${plural(songs.size, "song")}",
+                    "${plural(artist.albums.size, R.plurals.albums)} • ${plural(songs.size, R.plurals.songs)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -185,7 +187,7 @@ fun ArtistDetailScreen(
         if (artist.albums.isNotEmpty()) {
             item {
                 Text(
-                    "Albums",
+                    stringResource(R.string.tab_albums),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
                 )
@@ -198,7 +200,7 @@ fun ArtistDetailScreen(
         }
         item {
             Text(
-                "Songs",
+                stringResource(R.string.tab_songs),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(start = 24.dp, top = 16.dp, bottom = 8.dp),
             )

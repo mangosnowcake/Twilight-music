@@ -1,6 +1,8 @@
 package com.twilight.music.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import com.twilight.music.R
+import androidx.annotation.StringRes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
@@ -19,21 +21,21 @@ import kotlin.math.sin
  * ~40 is soft, 70+ is vivid. These palettes stay soft on purpose.
  */
 enum class TwilightPalette(
-    val label: String,
+    @StringRes val labelRes: Int,
     val primaryHue: Float,
     val primaryChroma: Float,
     val secondaryHue: Float,
     val tertiaryHue: Float,
     val neutralChroma: Float = 4f,
 ) {
-    Twilight("Twilight", primaryHue = 300f, primaryChroma = 38f, secondaryHue = 330f, tertiaryHue = 20f),
+    Twilight(R.string.palette_twilight, primaryHue = 300f, primaryChroma = 38f, secondaryHue = 330f, tertiaryHue = 20f),
     // The app icon's colors: indigo night sky, violet dusk and a peach glow at the horizon.
-    Dusk("Dusk", primaryHue = 280f, primaryChroma = 40f, secondaryHue = 310f, tertiaryHue = 55f),
-    Ocean("Ocean", primaryHue = 255f, primaryChroma = 36f, secondaryHue = 230f, tertiaryHue = 300f),
-    Sage("Sage", primaryHue = 140f, primaryChroma = 30f, secondaryHue = 120f, tertiaryHue = 200f),
-    Peach("Peach", primaryHue = 50f, primaryChroma = 38f, secondaryHue = 30f, tertiaryHue = 100f),
-    Rose("Rose", primaryHue = 10f, primaryChroma = 36f, secondaryHue = 350f, tertiaryHue = 60f),
-    Slate("Slate", primaryHue = 260f, primaryChroma = 12f, secondaryHue = 260f, tertiaryHue = 300f, neutralChroma = 3f),
+    Dusk(R.string.palette_dusk, primaryHue = 280f, primaryChroma = 40f, secondaryHue = 310f, tertiaryHue = 55f),
+    Ocean(R.string.palette_ocean, primaryHue = 255f, primaryChroma = 36f, secondaryHue = 230f, tertiaryHue = 300f),
+    Sage(R.string.palette_sage, primaryHue = 140f, primaryChroma = 30f, secondaryHue = 120f, tertiaryHue = 200f),
+    Peach(R.string.palette_peach, primaryHue = 50f, primaryChroma = 38f, secondaryHue = 30f, tertiaryHue = 100f),
+    Rose(R.string.palette_rose, primaryHue = 10f, primaryChroma = 36f, secondaryHue = 350f, tertiaryHue = 60f),
+    Slate(R.string.palette_slate, primaryHue = 260f, primaryChroma = 12f, secondaryHue = 260f, tertiaryHue = 300f, neutralChroma = 3f),
     ;
 
     private val primary get() = Tones(primaryHue, primaryChroma)

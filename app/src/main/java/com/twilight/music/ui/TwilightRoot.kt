@@ -1,6 +1,9 @@
 package com.twilight.music.ui
 
 import androidx.compose.foundation.layout.add
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.graphics.Color
@@ -94,12 +97,12 @@ import com.twilight.music.ui.library.SongsScreen
 import com.twilight.music.ui.library.TabPage
 import com.twilight.music.ui.settings.SettingsScreen
 
-private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    Songs("songs", "Songs", Icons.Rounded.MusicNote),
-    Albums("albums", "Albums", Icons.Rounded.Album),
-    Artists("artists", "Artists", Icons.Rounded.Person),
-    Playlists("playlists", "Playlists", Icons.AutoMirrored.Rounded.PlaylistPlay),
-    Settings("settings", "Settings", Icons.Rounded.Settings),
+private enum class Tab(val route: String, @StringRes val labelRes: Int, val icon: ImageVector) {
+    Songs("songs", R.string.tab_songs, Icons.Rounded.MusicNote),
+    Albums("albums", R.string.tab_albums, Icons.Rounded.Album),
+    Artists("artists", R.string.tab_artists, Icons.Rounded.Person),
+    Playlists("playlists", R.string.tab_playlists, Icons.AutoMirrored.Rounded.PlaylistPlay),
+    Settings("settings", R.string.tab_settings, Icons.Rounded.Settings),
 }
 
 object Routes {
@@ -403,7 +406,7 @@ private fun BottomBar(nav: NavHostController, route: String?, tabs: List<Tab>, m
                     }
                 },
                 icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(tab.label) },
+                label = { Text(stringResource(tab.labelRes)) },
             )
         }
     }

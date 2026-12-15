@@ -1,6 +1,8 @@
 package com.twilight.music.ui.cover
 
 import android.content.Context
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
@@ -149,9 +151,9 @@ fun CoverEditorScreen(type: String, id: Long, library: Library, onDone: () -> Un
         else -> CoverTarget.ForSong(id)
     }
     val title = when (type) {
-        "album" -> "Album cover"
-        "playlist" -> "Playlist cover"
-        else -> "Song cover"
+        "album" -> stringResource(R.string.cover_album)
+        "playlist" -> stringResource(R.string.cover_playlist)
+        else -> stringResource(R.string.cover_song)
     }
     val subject = when (type) {
         "album" -> library.albumsById[id]?.title
@@ -205,7 +207,7 @@ fun CoverEditorScreen(type: String, id: Long, library: Library, onDone: () -> Un
     ) {
         // Top bar
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onDone) { Icon(Icons.Rounded.Close, contentDescription = "Cancel") }
+            IconButton(onClick = onDone) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.cancel)) }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 subject?.let {
@@ -232,7 +234,7 @@ fun CoverEditorScreen(type: String, id: Long, library: Library, onDone: () -> Un
                         onDone()
                     }
                 },
-            ) { Text(if (saving) "Saving…" else "Save") }
+            ) { Text(if (saving) stringResource(R.string.saving) else stringResource(R.string.save)) }
         }
 
         // Editing area
@@ -363,9 +365,9 @@ private fun EmptyEditor(hasCustom: Boolean, onPick: () -> Unit, onRemove: () -> 
             )
         }
         Spacer(Modifier.height(20.dp))
-        Text("Pick any picture", style = MaterialTheme.typography.titleLarge, color = Color.White)
+        Text(stringResource(R.string.cover_pick_title), style = MaterialTheme.typography.titleLarge, color = Color.White)
         Text(
-            "Then crop, zoom and rotate it into a cover.",
+            stringResource(R.string.cover_pick_body),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.7f),
         )
@@ -373,10 +375,10 @@ private fun EmptyEditor(hasCustom: Boolean, onPick: () -> Unit, onRemove: () -> 
         Button(onClick = onPick, modifier = Modifier.height(52.dp)) {
             Icon(Icons.Rounded.AddPhotoAlternate, null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text("Choose picture")
+            Text(stringResource(R.string.cover_choose))
         }
         if (hasCustom) {
-            TextButton(onClick = onRemove) { Text("Remove custom cover", color = Color.White) }
+            TextButton(onClick = onRemove) { Text(stringResource(R.string.cover_remove_custom), color = Color.White) }
         }
     }
 }
@@ -393,38 +395,38 @@ private fun EditorControls(
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
         // Tool buttons
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Tool(Icons.AutoMirrored.Rounded.RotateLeft, "Rotate left") { onTransform(transform.copy(quarterTurns = transform.quarterTurns - 1)) }
-            Tool(Icons.AutoMirrored.Rounded.RotateRight, "Rotate right") { onTransform(transform.copy(quarterTurns = transform.quarterTurns + 1)) }
-            Tool(Icons.Rounded.Flip, "Flip") { onTransform(transform.copy(flipped = !transform.flipped)) }
-            Tool(Icons.Rounded.RestartAlt, "Reset") { onTransform(CoverTransform()) }
-            Tool(Icons.Rounded.AddPhotoAlternate, "New photo", onPick)
+            Tool(Icons.AutoMirrored.Rounded.RotateLeft, stringResource(R.string.cover_rotate_left)) { onTransform(transform.copy(quarterTurns = transform.quarterTurns - 1)) }
+            Tool(Icons.AutoMirrored.Rounded.RotateRight, stringResource(R.string.cover_rotate_right)) { onTransform(transform.copy(quarterTurns = transform.quarterTurns + 1)) }
+            Tool(Icons.Rounded.Flip, stringResource(R.string.cover_flip)) { onTransform(transform.copy(flipped = !transform.flipped)) }
+            Tool(Icons.Rounded.RestartAlt, stringResource(R.string.cover_reset)) { onTransform(CoverTransform()) }
+            Tool(Icons.Rounded.AddPhotoAlternate, stringResource(R.string.cover_new_photo), onPick)
         }
         Spacer(Modifier.height(8.dp))
 
         LabeledSlider(
-            label = "Straighten",
+            label = stringResource(R.string.cover_straighten),
             valueText = "${if (transform.fineRotation > 0) "+" else ""}${transform.fineRotation.roundToInt()}°",
             value = transform.fineRotation,
             range = -45f..45f,
             onChange = { onTransform(transform.copy(fineRotation = it)) },
             onReset = { onTransform(transform.copy(fineRotation = 0f)) },
-            resetLabel = "Reset angle",
+            resetLabel = stringResource(R.string.cover_reset_angle),
         )
         LabeledSlider(
-            label = "Zoom",
+            label = stringResource(R.string.cover_zoom),
             valueText = "%.1f×".format(transform.zoom),
             value = transform.zoom.coerceIn(1f, 5f),
             range = 1f..5f,
             onChange = { onTransform(transform.copy(zoom = it)) },
             // Back to "just fills the frame" (a little more if the picture is tilted).
             onReset = { onTransform(transform.copy(zoom = 1f)) },
-            resetLabel = "Reset zoom",
+            resetLabel = stringResource(R.string.cover_reset_zoom),
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (isAlbum) "Used for every song in this album that has no cover of its own."
-                else "Pinch to zoom, drag to move, twist to rotate. Double-tap resets.",
+                if (isAlbum) stringResource(R.string.cover_hint_album)
+                else stringResource(R.string.cover_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).padding(top = 8.dp),
@@ -433,7 +435,7 @@ private fun EditorControls(
                 TextButton(onClick = onRemove) {
                     Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Remove")
+                    Text(stringResource(R.string.remove))
                 }
             }
         }

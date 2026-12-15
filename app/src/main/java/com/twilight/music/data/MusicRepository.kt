@@ -1,6 +1,7 @@
 package com.twilight.music.data
 
 import android.content.ContentUris
+import com.twilight.music.R
 import android.content.Context
 import android.database.ContentObserver
 import android.os.Build
@@ -97,6 +98,15 @@ class MusicRepository(
         scope.launch { refresh() }
     }
 
+    /** The language the "Unknown artist" (etc.) labels were made in. */
+    @Volatile private var scannedLanguage: String? = null
+
+    /** Rescans if the app's language changed since the last scan, so those labels follow it. */
+    fun refreshIfLanguageChanged() {
+        val now = AppLanguage.localized(context).resources.configuration.locales[0].toLanguageTag()
+        if (scannedLanguage != null && now != scannedLanguage) scope.launch { refresh() }
+    }
+
     suspend fun refresh() {
         EmbeddedArtFetcher.clearAlbumCache()
         allSongs.value = withContext(Dispatchers.IO) { querySongs() }
@@ -121,6 +131,12 @@ class MusicRepository(
             MediaStore.Audio.Media.DATE_ADDED,
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0 AND ${MediaStore.Audio.Media.DURATION} >= 10000"
+        // Labels for songs with missing tags, in the app's language. Remembered so a language change can redo them.
+        val res = AppLanguage.localized(context)
+        scannedLanguage = res.resources.configuration.locales[0].toLanguageTag()
+        val unknownTitle = res.getString(R.string.unknown_title)
+        val unknownArtist = res.getString(R.string.unknown_artist)
+        val unknownAlbum = res.getString(R.string.unknown_album)
         val result = ArrayList<Song>()
         runCatching {
             context.contentResolver.query(collection, projection, selection, null, null)?.use { c ->
@@ -139,10 +155,10 @@ class MusicRepository(
                     val id = c.getLong(idCol)
                     result += Song(
                         id = id,
-                        title = c.getString(titleCol)?.takeIf { it.isNotBlank() } ?: "Unknown title",
-                        artist = c.getString(artistCol).cleanTag() ?: "Unknown artist",
+                        title = c.getString(titleCol)?.takeIf { it.isNotBlank() } ?: unknownTitle,
+                        artist = c.getString(artistCol).cleanTag() ?: unknownArtist,
                         artistId = c.getLong(artistIdCol),
-                        album = c.getString(albumCol).cleanTag() ?: "Unknown album",
+                        album = c.getString(albumCol).cleanTag() ?: unknownAlbum,
                         albumId = c.getLong(albumIdCol),
                         durationMs = c.getLong(durationCol),
                         // TRACK is stored as disc * 1000 + track number

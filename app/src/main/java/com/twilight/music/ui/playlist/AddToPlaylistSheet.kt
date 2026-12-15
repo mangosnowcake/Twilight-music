@@ -1,6 +1,8 @@
 package com.twilight.music.ui.playlist
 
 import android.widget.Toast
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -54,13 +56,13 @@ fun AddToPlaylistSheet(
     var creating by rememberSaveable { mutableStateOf(false) }
 
     fun added(name: String, count: Int) {
-        val text = if (count > 0) "Added to $name" else "Already in $name"
+        val text = context.getString(if (count > 0) R.string.added_to else R.string.already_in, name)
         Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
     }
 
     GlassBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
-            Text("Add to playlist", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 24.dp))
+            Text(stringResource(R.string.action_add_to_playlist), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 24.dp))
             Text(
                 song.title,
                 style = MaterialTheme.typography.bodyMedium,
@@ -80,7 +82,7 @@ fun AddToPlaylistSheet(
                             contentAlignment = Alignment.Center,
                         ) { Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.onPrimaryContainer) }
                         Spacer(Modifier.width(16.dp))
-                        Text("New playlist", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.new_playlist), style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 items(playlists, key = { it.id }) { playlist ->
@@ -97,13 +99,13 @@ fun AddToPlaylistSheet(
                         Column(Modifier.weight(1f)) {
                             Text(playlist.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                plural(playlist.songsIn(library).size, "song"),
+                                plural(playlist.songsIn(library).size, R.plurals.songs),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         if (contains) {
-                            Icon(Icons.Rounded.CheckCircle, contentDescription = "Already added", tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Rounded.CheckCircle, contentDescription = stringResource(R.string.already_added), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
                 }
@@ -113,9 +115,9 @@ fun AddToPlaylistSheet(
 
     if (creating) {
         NameDialog(
-            title = "New playlist",
+            title = stringResource(R.string.new_playlist),
             initial = "",
-            confirmLabel = "Create",
+            confirmLabel = stringResource(R.string.create),
             onDismiss = { creating = false },
             onConfirm = { name ->
                 creating = false

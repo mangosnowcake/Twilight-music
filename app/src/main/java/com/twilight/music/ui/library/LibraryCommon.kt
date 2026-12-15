@@ -1,6 +1,10 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.twilight.music.R
+import androidx.annotation.PluralsRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,7 +105,7 @@ fun LibraryHeader(title: String, subtitle: String?, onSearch: (() -> Unit)?, mod
         }
         if (onSearch != null) {
             FilledTonalIconButton(onClick = onSearch, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Rounded.Search, contentDescription = "Search")
+                Icon(Icons.Rounded.Search, contentDescription = stringResource(R.string.search))
             }
         }
     }
@@ -135,9 +139,9 @@ fun LoadingOrEmpty(loaded: Boolean, modifier: Modifier = Modifier) {
                     Icon(Icons.Rounded.MusicOff, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(48.dp))
                 }
                 Spacer(Modifier.height(20.dp))
-                Text("No music yet", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.no_music_title), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    "Copy some MP3 or other audio files to your phone and they'll show up here.",
+                    stringResource(R.string.no_music_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -147,4 +151,5 @@ fun LoadingOrEmpty(loaded: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-fun plural(count: Int, one: String, many: String = "${one}s") = "$count ${if (count == 1) one else many}"
+@Composable
+fun plural(count: Int, @PluralsRes id: Int): String = pluralStringResource(id, count, count)

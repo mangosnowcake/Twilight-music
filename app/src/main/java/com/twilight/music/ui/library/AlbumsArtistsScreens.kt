@@ -1,6 +1,8 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +52,7 @@ fun artistShape(artistId: Long) = artistShapes[(artistId.mod(artistShapes.size.t
 fun AlbumsScreen(library: Library, onAlbum: (Long) -> Unit, onSearch: () -> Unit) {
     if (library.albums.isEmpty()) {
         Box(Modifier.fillMaxSize()) {
-            LibraryHeader("Albums", "Your library", onSearch)
+            LibraryHeader(stringResource(R.string.tab_albums), stringResource(R.string.your_library), onSearch)
             LoadingOrEmpty(library.loaded)
         }
         return
@@ -63,7 +65,7 @@ fun AlbumsScreen(library: Library, onAlbum: (Long) -> Unit, onSearch: () -> Unit
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            LibraryHeader("Albums", plural(library.albums.size, "album"), onSearch, Modifier.ignoreHorizontalPadding(16.dp))
+            LibraryHeader(stringResource(R.string.tab_albums), plural(library.albums.size, R.plurals.albums), onSearch, Modifier.ignoreHorizontalPadding(16.dp))
         }
         items(library.albums, key = { it.id }) { album ->
             AlbumCard(album, onClick = { onAlbum(album.id) })
@@ -101,13 +103,13 @@ fun AlbumCard(album: Album, onClick: () -> Unit, modifier: Modifier = Modifier) 
 fun ArtistsScreen(library: Library, onArtist: (Long) -> Unit, onSearch: () -> Unit) {
     if (library.artists.isEmpty()) {
         Box(Modifier.fillMaxSize()) {
-            LibraryHeader("Artists", "Your library", onSearch)
+            LibraryHeader(stringResource(R.string.tab_artists), stringResource(R.string.your_library), onSearch)
             LoadingOrEmpty(library.loaded)
         }
         return
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = listBottomPadding())) {
-        item { LibraryHeader("Artists", plural(library.artists.size, "artist"), onSearch) }
+        item { LibraryHeader(stringResource(R.string.tab_artists), plural(library.artists.size, R.plurals.artists), onSearch) }
         items(library.artists, key = { it.id }) { artist ->
             ArtistRow(artist, onClick = { onArtist(artist.id) })
         }
@@ -133,7 +135,7 @@ fun ArtistRow(artist: Artist, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(artist.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${plural(artist.albums.size, "album")} • ${plural(artist.songs.size, "song")}",
+                "${plural(artist.albums.size, R.plurals.albums)} • ${plural(artist.songs.size, R.plurals.songs)}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -1,6 +1,8 @@
 package com.twilight.music.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,9 +54,9 @@ fun MusicFoldersSheet(onDismiss: () -> Unit) {
     @Suppress("DEPRECATION")
     GlassBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding()) {
-            Text("Music folders", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(stringResource(R.string.music_folders), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(horizontal = 24.dp))
             Text(
-                "Switch off folders you don't want in your library, like voice notes or ringtones. Files stay on your phone.",
+                stringResource(R.string.music_folders_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
@@ -64,15 +66,15 @@ fun MusicFoldersSheet(onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilledTonalButton(onClick = { scope.launch { container.settings.setExcludedFolders(emptySet()) } }) {
-                    Text("Select all")
+                    Text(stringResource(R.string.select_all))
                 }
                 OutlinedButton(onClick = {
                     scope.launch { container.settings.setExcludedFolders(folders.map { it.path }.toSet()) }
-                }) { Text("Select none") }
+                }) { Text(stringResource(R.string.select_none)) }
             }
             if (folders.isEmpty()) {
                 Text(
-                    "No music folders found yet.",
+                    stringResource(R.string.no_folders_yet),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(24.dp),
                 )
@@ -109,9 +111,9 @@ fun MusicFoldersSheet(onDismiss: () -> Unit) {
                         }
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(folder.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(folder.name ?: stringResource(R.string.phone_storage), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "${folder.path.ifEmpty { "/" }} • ${plural(folder.songCount, "song")}",
+                                "${folder.path.ifEmpty { "/" }} • ${plural(folder.songCount, R.plurals.songs)}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,

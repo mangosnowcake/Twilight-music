@@ -1,6 +1,8 @@
 package com.twilight.music.ui.player
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,14 +114,14 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                 when (val s = shown) {
                     is SleepTimerState.Running -> RunningTimer(s, timer, onTurnOff = turnOff)
                     SleepTimerState.EndOfTrack -> {
-                        Text("Music stops after this song", style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                        Text(stringResource(R.string.sleep_stops_after_song), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(24.dp))
-                        Button(onClick = turnOff, modifier = Modifier.height(52.dp)) { Text("Turn off timer") }
+                        Button(onClick = turnOff, modifier = Modifier.height(52.dp)) { Text(stringResource(R.string.sleep_turn_off_timer)) }
                     }
                     SleepTimerState.Off -> {
-                        Text("Sleep timer", style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(R.string.sleep_timer), style = MaterialTheme.typography.headlineSmall)
                         Text(
-                            "Music pauses when the time is up" + if (settings.sleepFadeOut) ", fading out gently." else ".",
+                            stringResource(if (settings.sleepFadeOut) R.string.sleep_pauses_fade else R.string.sleep_pauses),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -132,7 +134,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                         )
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            "Change your custom time in Settings",
+                            stringResource(R.string.sleep_change_custom),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -146,7 +148,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 @Composable
 private fun RunningTimer(state: SleepTimerState.Running, timer: SleepTimer, onTurnOff: () -> Unit) {
     val remaining = rememberSleepRemaining(state)
-    Text("Music stops in", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.sleep_stops_in), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(formatDuration(remaining), style = MaterialTheme.typography.displayLarge)
     Spacer(Modifier.height(12.dp))
     LinearWavyProgressIndicator(
@@ -155,9 +157,9 @@ private fun RunningTimer(state: SleepTimerState.Running, timer: SleepTimer, onTu
     )
     Spacer(Modifier.height(24.dp))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        FilledTonalButton(onClick = { timer.extend(5) }, modifier = Modifier.weight(1f).height(52.dp)) { Text("+5 min") }
-        FilledTonalButton(onClick = { timer.extend(15) }, modifier = Modifier.weight(1f).height(52.dp)) { Text("+15 min") }
-        Button(onClick = onTurnOff, modifier = Modifier.weight(1f).height(52.dp)) { Text("Turn off") }
+        FilledTonalButton(onClick = { timer.extend(5) }, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.sleep_add_5)) }
+        FilledTonalButton(onClick = { timer.extend(15) }, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.sleep_add_15)) }
+        Button(onClick = onTurnOff, modifier = Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.turn_off)) }
     }
 }
 
@@ -167,11 +169,11 @@ private data class SleepOption(val label: String, val icon: ImageVector?, val hi
 private fun PresetGrid(onPreset: (Int) -> Unit, customMinutes: Int, onEndOfTrack: () -> Unit) {
     // A short row of common lengths, then your own time and "end of song" on a row of their own.
     val presets = SleepTimer.PRESET_MINUTES.map { m ->
-        SleepOption(if (m < 60 || m % 60 != 0) "$m min" else "${m / 60} h", null, false) { onPreset(m) }
+        SleepOption(if (m < 60 || m % 60 != 0) stringResource(R.string.minutes, m) else stringResource(R.string.hours, m / 60), null, false) { onPreset(m) }
     }
     val specials = listOf(
-        SleepOption("Custom · $customMinutes min", Icons.Rounded.Tune, true) { onPreset(customMinutes) },
-        SleepOption("End of song", Icons.Rounded.MusicNote, true) { onEndOfTrack() },
+        SleepOption(stringResource(R.string.sleep_custom, customMinutes), Icons.Rounded.Tune, true) { onPreset(customMinutes) },
+        SleepOption(stringResource(R.string.end_of_song), Icons.Rounded.MusicNote, true) { onEndOfTrack() },
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

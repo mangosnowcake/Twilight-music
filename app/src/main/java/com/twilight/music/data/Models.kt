@@ -1,6 +1,8 @@
 package com.twilight.music.data
 
 import android.net.Uri
+import com.twilight.music.R
+import androidx.annotation.StringRes
 
 data class Song(
     val id: Long,
@@ -21,7 +23,7 @@ data class Song(
 /** A folder that contains music, for the "Music folders" setting. */
 data class MusicFolder(val path: String, val songCount: Int) {
     /** Last part of the path, e.g. "Podcasts" for "Download/Podcasts/". */
-    val name: String get() = path.trimEnd('/').substringAfterLast('/').ifEmpty { "Phone storage" }
+    val name: String? get() = path.trimEnd('/').substringAfterLast('/').ifEmpty { null } // null: the storage root
 }
 
 data class Album(
@@ -43,12 +45,12 @@ data class Artist(
     val albums: List<Album>,
 )
 
-enum class SongSort(val label: String) {
-    Title("Title"),
-    Artist("Artist"),
-    Album("Album"),
-    RecentlyAdded("Recently added"),
-    Duration("Duration"),
+enum class SongSort(@StringRes val labelRes: Int) {
+    Title(R.string.sort_title),
+    Artist(R.string.sort_artist),
+    Album(R.string.sort_album),
+    RecentlyAdded(R.string.sort_recently_added),
+    Duration(R.string.sort_duration),
 }
 
 fun formatDuration(ms: Long): String {

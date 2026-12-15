@@ -1,6 +1,8 @@
 package com.twilight.music.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -84,7 +86,7 @@ fun PlayPauseButton(
     ) {
         Icon(
             if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-            contentDescription = if (playing) "Pause" else "Play",
+            contentDescription = if (playing) stringResource(R.string.pause) else stringResource(R.string.play),
             modifier = Modifier.size(size * 0.45f),
         )
     }
@@ -136,7 +138,7 @@ fun MiniPlayerContent(
             Spacer(Modifier.width(8.dp))
             PlayPauseButton(state.isPlaying, connection::togglePlayPause, 48.dp)
             Spacer(Modifier.width(4.dp))
-            IconButton(onClick = connection::next) { Icon(Icons.Rounded.SkipNext, contentDescription = "Next") }
+            IconButton(onClick = connection::next) { Icon(Icons.Rounded.SkipNext, contentDescription = stringResource(R.string.next)) }
         }
         LinearWavyProgressIndicator(
             // Read the position only here, while drawing, so the rest of the pill isn't rebuilt every tick.

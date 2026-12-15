@@ -1,6 +1,8 @@
 package com.twilight.music.ui.playlist
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,8 +90,8 @@ fun PlaylistsScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
                 LibraryHeader(
-                    "Playlists",
-                    if (playlists.isEmpty()) "Your mixes" else plural(playlists.size, "playlist"),
+                    stringResource(R.string.tab_playlists),
+                    if (playlists.isEmpty()) stringResource(R.string.your_mixes) else plural(playlists.size, R.plurals.playlists),
                     onSearch,
                     Modifier.ignoreHorizontalPadding(16.dp),
                 )
@@ -99,7 +101,7 @@ fun PlaylistsScreen(
                 ) {
                     Icon(Icons.Rounded.Add, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("New playlist")
+                    Text(stringResource(R.string.new_playlist))
                 }
             }
         }
@@ -113,9 +115,9 @@ fun PlaylistsScreen(
 
     if (creating) {
         NameDialog(
-            title = "New playlist",
+            title = stringResource(R.string.new_playlist),
             initial = "",
-            confirmLabel = "Create",
+            confirmLabel = stringResource(R.string.create),
             onDismiss = { creating = false },
             onConfirm = { name ->
                 creating = false
@@ -149,9 +151,9 @@ private fun EmptyPlaylists() {
             )
         }
         Spacer(Modifier.height(20.dp))
-        Text("No playlists yet", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.no_playlists), style = MaterialTheme.typography.titleLarge)
         Text(
-            "Create one, then add songs from any song's ⋮ menu.",
+            stringResource(R.string.no_playlists_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -172,7 +174,7 @@ fun PlaylistCard(playlist: Playlist, library: Library, onClick: () -> Unit, modi
         Spacer(Modifier.height(8.dp))
         Text(playlist.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            plural(count, "song"),
+            plural(count, R.plurals.songs),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -223,7 +225,7 @@ fun NameDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(60) },
-                placeholder = { Text("Playlist name") },
+                placeholder = { Text(stringResource(R.string.playlist_name)) },
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
@@ -234,6 +236,6 @@ fun NameDialog(
         confirmButton = {
             Button(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) { Text(confirmLabel) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

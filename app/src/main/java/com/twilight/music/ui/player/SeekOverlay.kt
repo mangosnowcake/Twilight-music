@@ -1,6 +1,8 @@
 package com.twilight.music.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.AnimatedContent
@@ -117,7 +119,7 @@ private fun BoxScope.SeekBubble(visible: Boolean, forward: Boolean, seconds: Int
                 )
                 AnimatedContent(targetState = seconds, label = "seconds") { s ->
                     Text(
-                        "${if (forward) "+" else "−"}$s s",
+                        stringResource(if (forward) R.string.seek_forward else R.string.seek_back, s),
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.White,
                     )

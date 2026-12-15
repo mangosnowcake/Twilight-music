@@ -1,6 +1,8 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.res.stringResource
+import com.twilight.music.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -75,16 +77,16 @@ fun SearchScreen(
                 Modifier.fillMaxWidth().statusBarsPadding().padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back") }
+                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 TextField(
                     value = query,
                     onValueChange = { query = it },
                     modifier = Modifier.weight(1f).focusRequester(focus),
-                    placeholder = { Text("Songs, albums, artists") },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, null) },
                     trailingIcon = {
                         if (query.isNotEmpty()) {
-                            IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, contentDescription = "Clear") }
+                            IconButton(onClick = { query = "" }) { Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.clear)) }
                         }
                     },
                     singleLine = true,
@@ -99,17 +101,17 @@ fun SearchScreen(
         if (q.isNotEmpty() && songs.isEmpty() && albums.isEmpty() && artists.isEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
-                    Text("Nothing matches “$query”", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.search_none, query), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
         if (artists.isNotEmpty()) {
-            item { SectionTitle("Artists") }
+            item { SectionTitle(stringResource(R.string.tab_artists)) }
             items(artists.take(5), key = { "artist${it.id}" }) { ArtistRow(it, onClick = { onArtist(it.id) }) }
         }
         if (albums.isNotEmpty()) {
             item {
-                SectionTitle("Albums")
+                SectionTitle(stringResource(R.string.tab_albums))
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(albums, key = { it.id }) { album ->
                         AlbumCard(album, onClick = { onAlbum(album.id) }, modifier = Modifier.width(140.dp))
@@ -118,7 +120,7 @@ fun SearchScreen(
             }
         }
         if (songs.isNotEmpty()) {
-            item { SectionTitle("Songs") }
+            item { SectionTitle(stringResource(R.string.tab_songs)) }
             items(songs, key = { "song${it.id}" }) { song ->
                 SongRow(
                     song = song,

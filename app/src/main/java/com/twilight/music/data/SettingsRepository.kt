@@ -10,7 +10,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-enum class ThemeMode(val label: String) { System("Follow system"), Light("Light"), Dark("Dark") }
+enum class ThemeMode { System, Light, Dark }
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
