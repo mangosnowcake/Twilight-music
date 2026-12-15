@@ -27,6 +27,8 @@ enum class TwilightPalette(
     val neutralChroma: Float = 4f,
 ) {
     Twilight("Twilight", primaryHue = 300f, primaryChroma = 38f, secondaryHue = 330f, tertiaryHue = 20f),
+    // The app icon's colors: indigo night sky, violet dusk and a peach glow at the horizon.
+    Dusk("Dusk", primaryHue = 280f, primaryChroma = 40f, secondaryHue = 310f, tertiaryHue = 55f),
     Ocean("Ocean", primaryHue = 255f, primaryChroma = 36f, secondaryHue = 230f, tertiaryHue = 300f),
     Sage("Sage", primaryHue = 140f, primaryChroma = 30f, secondaryHue = 120f, tertiaryHue = 200f),
     Peach("Peach", primaryHue = 50f, primaryChroma = 38f, secondaryHue = 30f, tertiaryHue = 100f),

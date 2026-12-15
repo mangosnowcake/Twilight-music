@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed-icon version (Android 13+): just the moon and the note. -->
+<!-- Themed-icon version (Android 13+): the same face and headphones in one color. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M47.875,30.093A24,24 0,1 0,72.857 61.321A20,20 0,1 1,47.875 30.093Z" />
-    <path android:fillColor="#FFFFFFFF" android:pathData="M58.5,37h2v19.2a4.6,4.6 0,1 1,-2 -3.8zM60.5,37c3,4.2 8.2,5.2 7.4,11.4c-1.2,-3.2 -4.2,-4.6 -7.4,-5z" />
+    <!-- Scaled down a little so the headband stays inside round icon masks. -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9" android:translateY="4">
+        <path
+            android:pathData="M29.73,40 A25,25 0,0 1,78.27 40"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M27.5,45H30.5A5,5 0,0 1,35.5,50V59.5A5,5 0,0 1,30.5,64.5H27.5A5,5 0,0 1,22.5,59.5V50A5,5 0,0 1,27.5,45ZM77.5,45H80.5A5,5 0,0 1,85.5,50V59.5A5,5 0,0 1,80.5,64.5H77.5A5,5 0,0 1,72.5,59.5V50A5,5 0,0 1,77.5,45Z" />
+        <path
+            android:pathData="M39.6,43c0,8.5 10.2,8.5 10.2,0M58.2,43c0,8.5 10.2,8.5 10.2,0"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M44,61.5c0,9.5 10,9.5 10,0c0,9.5 10,9.5 10,0"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
 </vector>

@@ -106,6 +106,12 @@ import androidx.compose.runtime.State
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.TransformOrigin
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -445,40 +451,111 @@ private fun SongText(
 }
 
 /**
- * The heart. Liking fills it with the theme color and it pops (shrinks, then bounces past full size);
- * unliking just settles back to an outline.
+ * The heart, with a little show each way.
+ * Liking: it squashes, then springs up past full size with a wobble, while a ring and a burst of
+ * colored dots fly out. Unliking: it deflates (wide and flat), tilts and droops, then settles back
+ * while a few grey crumbs fall away.
  */
 @Composable
 private fun LikeButton(liked: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    val scale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
+    val scaleX = remember { Animatable(1f) }
+    val scaleY = remember { Animatable(1f) }
+    val tilt = remember { Animatable(0f) }
+    val droop = remember { Animatable(0f) }
+    // 0 → 1 while the particles fly; at 1 nothing is drawn.
+    val burst = remember { Animatable(1f) }
+    var burstIsLike by remember { mutableStateOf(true) }
     val tint by animateColorAsState(if (liked) colors.primary else colors.onSurfaceVariant, tween(250), label = "heart")
-    IconButton(
-        onClick = {
-            if (!liked) {
-                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                scope.launch {
-                    scale.snapTo(0.7f)
-                    scale.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium))
+
+    fun like() {
+        burstIsLike = true
+        val bouncy = spring<Float>(dampingRatio = 0.3f, stiffness = Spring.StiffnessMediumLow)
+        scope.launch { scaleX.snapTo(0.55f); scaleX.animateTo(1f, bouncy) }
+        scope.launch { scaleY.snapTo(0.45f); scaleY.animateTo(1f, bouncy) }
+        scope.launch { tilt.snapTo(-22f); tilt.animateTo(0f, spring(dampingRatio = 0.25f, stiffness = Spring.StiffnessLow)) }
+        scope.launch { burst.snapTo(0f); burst.animateTo(1f, tween(650, easing = LinearOutSlowInEasing)) }
+    }
+
+    fun unlike() {
+        burstIsLike = false
+        val settle = spring<Float>(dampingRatio = 0.35f, stiffness = Spring.StiffnessMedium)
+        scope.launch { scaleX.animateTo(1.3f, tween(100)); scaleX.animateTo(1f, settle) }
+        scope.launch { scaleY.animateTo(0.65f, tween(100)); scaleY.animateTo(1f, settle) }
+        scope.launch { tilt.animateTo(16f, tween(100)); tilt.animateTo(0f, spring(dampingRatio = 0.3f, stiffness = Spring.StiffnessMediumLow)) }
+        scope.launch { droop.animateTo(1f, tween(100)); droop.animateTo(0f, settle) }
+        scope.launch { burst.snapTo(0f); burst.animateTo(1f, tween(550, easing = LinearOutSlowInEasing)) }
+    }
+
+    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+        // The particles, drawn around (and past the edges of) the button.
+        val dotA = colors.primary
+        val dotB = colors.tertiary
+        val crumb = colors.onSurfaceVariant
+        Canvas(Modifier.matchParentSize()) {
+            val p = burst.value
+            if (p >= 1f) return@Canvas
+            val fade = 1f - p
+            if (burstIsLike) {
+                drawCircle(
+                    dotA,
+                    radius = size.minDimension * (0.25f + 0.5f * p),
+                    alpha = fade * 0.5f,
+                    style = Stroke(width = 3.dp.toPx() * fade),
+                )
+                // Dots start just outside the heart and fly out, alternating long and short throws,
+                // quickly fading in so they don't appear as a ring of beads.
+                val appear = (p / 0.12f).coerceAtMost(1f)
+                repeat(8) { i ->
+                    val angle = Math.toRadians(i * 45.0 + 22.5)
+                    val reach = if (i % 2 == 0) 0.75f else 0.5f
+                    val dist = size.minDimension * (0.4f + reach * p)
+                    drawCircle(
+                        if (i % 2 == 0) dotA else dotB,
+                        radius = (if (i % 2 == 0) 3.5f else 2.5f).dp.toPx() * fade + 0.5.dp.toPx(),
+                        center = center + Offset((cos(angle) * dist).toFloat(), (sin(angle) * dist).toFloat()),
+                        alpha = fade * appear,
+                    )
+                }
+            } else {
+                repeat(4) { i ->
+                    val spread = (i - 1.5f) * 5.dp.toPx() * (1f + p)
+                    val fall = 8.dp.toPx() + p * (16 + 6 * (i % 2)).dp.toPx()
+                    drawCircle(crumb, radius = 3.dp.toPx() * fade + 0.5.dp.toPx(), center = center + Offset(spread, fall), alpha = fade)
                 }
             }
-            onClick()
-        },
-        modifier = Modifier.size(48.dp),
-    ) {
-        Icon(
-            if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-            contentDescription = if (liked) "Remove from liked songs" else "Like",
-            tint = tint,
-            modifier = Modifier
-                .size(28.dp)
-                .graphicsLayer {
-                    scaleX = scale.value
-                    scaleY = scale.value
-                },
-        )
+        }
+        IconButton(
+            onClick = {
+                if (liked) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    unlike()
+                } else {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    like()
+                }
+                onClick()
+            },
+            modifier = Modifier.size(48.dp),
+        ) {
+            Icon(
+                if (liked) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                contentDescription = if (liked) "Remove from liked songs" else "Like",
+                tint = tint,
+                modifier = Modifier
+                    .size(28.dp)
+                    .graphicsLayer {
+                        this.scaleX = scaleX.value
+                        this.scaleY = scaleY.value
+                        rotationZ = tilt.value
+                        translationY = droop.value * 4.dp.toPx()
+                        // Squash from the bottom, like the heart is sitting on something.
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                    },
+            )
+        }
     }
 }
 
