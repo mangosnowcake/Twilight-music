@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" alt="Twilight app icon: a happy face with closed eyes wearing headphones"></p>
+
 # Twilight
 
 A music player for the songs stored on your Android phone.
