@@ -7,7 +7,7 @@
 A music player for the songs stored on your Android phone.
 
 This is a personal project: I made it to be the music player I wanted to use myself, and I'm sharing
-it in case someone else enjoys it too. It's free, there are no plans to sell it, and you're welcome to
+it in case someone else enjoys it too. It's free, and you're welcome to
 try it, fork it or suggest changes.
 
 ## What it's like
@@ -69,7 +69,7 @@ there and every supported phone looks the same. Tested on Android 12 and Android
 
 ### 日本語
 
-Twilight は、スマートフォンに保存された曲を再生する Android 向け音楽プレーヤーです。自分が使いたいプレーヤーとして個人的に作ったもので、誰かにも楽しんでもらえたらと思い公開しています。無料で、販売の予定はありません。
+Twilight は、スマートフォンに保存された曲を再生する Android 向け音楽プレーヤーです。自分が使いたいプレーヤーとして個人的に作ったもので、誰かにも楽しんでもらえたらと思い公開しています。無料で使えます。
 
 - Material 3 Expressive デザインに、Pixel の UI から着想を得たすりガラス風の見た目
 - 曲・アルバム・プレイリストのカバーを自由に設定可能
@@ -79,7 +79,7 @@ Twilight は、スマートフォンに保存された曲を再生する Android
 
 ### 繁體中文
 
-Twilight 是一款 Android 音樂播放器，用來播放儲存在手機上的歌曲。這是個人專案，原本只是想做一個自己喜歡用的播放器，分享出來希望其他人也會喜歡。完全免費，也沒有打算販售。
+Twilight 是一款 Android 音樂播放器，用來播放儲存在手機上的歌曲。這是個人專案，原本只是想做一個自己喜歡用的播放器，分享出來希望其他人也會喜歡。完全免費。
 
 - Material 3 Expressive 設計，加上受 Pixel 介面啟發的毛玻璃效果
 - 可以為歌曲、專輯和播放清單自訂封面
@@ -89,7 +89,7 @@ Twilight 是一款 Android 音樂播放器，用來播放儲存在手機上的�
 
 ### 简体中文
 
-Twilight 是一款 Android 音乐播放器，用来播放存储在手机上的歌曲。这是个人项目，原本只是想做一个自己喜欢用的播放器，分享出来希望其他人也会喜欢。完全免费，也没有出售的打算。
+Twilight 是一款 Android 音乐播放器，用来播放存储在手机上的歌曲。这是个人项目，原本只是想做一个自己喜欢用的播放器，分享出来希望其他人也会喜欢。完全免费。
 
 - Material 3 Expressive 设计，加上受 Pixel 界面启发的毛玻璃效果
 - 可以为歌曲、专辑和歌单自定义封面
@@ -99,7 +99,7 @@ Twilight 是一款 Android 音乐播放器，用来播放存储在手机上的�
 
 ### 한국어
 
-Twilight는 휴대전화에 저장된 노래를 재생하는 Android 음악 플레이어입니다. 제가 쓰고 싶은 플레이어를 만들어 본 개인 프로젝트이고, 다른 분들도 즐겁게 쓰셨으면 해서 공개했어요. 무료이며 판매할 계획은 없습니다.
+Twilight는 휴대전화에 저장된 노래를 재생하는 Android 음악 플레이어입니다. 제가 쓰고 싶은 플레이어를 만들어 본 개인 프로젝트이고, 다른 분들도 즐겁게 쓰셨으면 해서 공개했어요. 무료로 사용할 수 있어요.
 
 - Material 3 Expressive 디자인에 Pixel UI에서 영감을 받은 반투명 유리 효과
 - 노래, 앨범, 플레이리스트에 원하는 커버 설정 가능
