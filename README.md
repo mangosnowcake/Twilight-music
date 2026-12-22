@@ -42,7 +42,7 @@ try it, fork it or suggest changes.
 **Home screen widgets**
 - 4×1: the mini player on your home screen
 - 4×2: the same with shuffle, repeat and previous, and the sleep timer: start it, watch it count down, turn it off
-- Frosted glass made from the current cover, in your chosen colors, following light and dark mode
+- A blurred cover as the background, tinted with your chosen colors, following light and dark mode
 - Play continues your last queue, even when the app is closed
 
 **Sleep timer**

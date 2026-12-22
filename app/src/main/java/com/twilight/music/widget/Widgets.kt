@@ -17,7 +17,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -120,7 +119,7 @@ class Widgets(private val context: Context, private val container: AppContainer)
 
     /** The slow part (loading and blurring the cover), kept until the song or the theme changes. */
     private class Painted(val key: Any, val cover: Bitmap?, val day: Look, val night: Look)
-    private class Look(val colors: ColorScheme, val glass: Bitmap, val placeholder: Bitmap)
+    private class Look(val colors: ColorScheme, val background: Bitmap, val placeholder: Bitmap)
 
     fun start() {
         container.appScope.launch {
@@ -154,7 +153,7 @@ class Widgets(private val context: Context, private val container: AppContainer)
         painted?.let { if (it.key == key) return it }
         val cover = art?.let { loadCover(it) }
         return withContext(Dispatchers.Default) {
-            fun look(scheme: ColorScheme) = Look(scheme, WidgetPainter.glass(cover, scheme, isDark(scheme)), WidgetPainter.placeholder(scheme, coverSize))
+            fun look(scheme: ColorScheme) = Look(scheme, WidgetPainter.background(cover, scheme, isDark(scheme)), WidgetPainter.placeholder(scheme, coverSize))
             val day = look(colors.first)
             Painted(key, cover, day, if (colors.first === colors.second) day else look(colors.second))
         }.also { painted = it }
@@ -210,7 +209,7 @@ class Widgets(private val context: Context, private val container: AppContainer)
                 setContentDescription(id, texts.getString(label))
             }
 
-            picture(R.id.widget_glass) { it.glass }
+            picture(R.id.widget_background) { it.background }
             setOnClickPendingIntent(android.R.id.background, openApp())
 
             // Cover
@@ -227,7 +226,7 @@ class Widgets(private val context: Context, private val container: AppContainer)
             setTextViewText(R.id.widget_title, now.song?.title ?: texts.getString(R.string.widget_nothing))
             setTextViewText(R.id.widget_artist, now.song?.artist ?: texts.getString(R.string.widget_pick))
             text(R.id.widget_title) { it.onSurface }
-            text(R.id.widget_artist) { lerp(it.onSurfaceVariant, it.onSurface, 0.4f) }
+            text(R.id.widget_artist) { WidgetPainter.artistColor(it) }
 
             // Controls: like in the app, the play button is a circle while paused and squarish while playing.
             setImageViewResource(R.id.widget_play, if (now.isPlaying) R.drawable.widget_pause else R.drawable.widget_play)
