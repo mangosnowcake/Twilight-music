@@ -1,6 +1,7 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.clickable
+import com.twilight.music.ui.components.popIn
 import androidx.compose.ui.res.stringResource
 import com.twilight.music.R
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +69,7 @@ fun AlbumsScreen(library: Library, onAlbum: (Long) -> Unit, onSearch: () -> Unit
             LibraryHeader(stringResource(R.string.tab_albums), plural(library.albums.size, R.plurals.albums), onSearch, Modifier.ignoreHorizontalPadding(16.dp))
         }
         items(library.albums, key = { it.id }) { album ->
-            AlbumCard(album, onClick = { onAlbum(album.id) })
+            AlbumCard(album, onClick = { onAlbum(album.id) }, modifier = Modifier.popIn())
         }
     }
 }
@@ -111,16 +112,16 @@ fun ArtistsScreen(library: Library, onArtist: (Long) -> Unit, onSearch: () -> Un
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = listBottomPadding())) {
         item { LibraryHeader(stringResource(R.string.tab_artists), plural(library.artists.size, R.plurals.artists), onSearch) }
         items(library.artists, key = { it.id }) { artist ->
-            ArtistRow(artist, onClick = { onArtist(artist.id) })
+            ArtistRow(artist, onClick = { onArtist(artist.id) }, modifier = Modifier.popIn())
         }
     }
 }
 
 @Composable
-fun ArtistRow(artist: Artist, onClick: () -> Unit) {
+fun ArtistRow(artist: Artist, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val covers = LocalCovers.current
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(MaterialTheme.shapes.large)

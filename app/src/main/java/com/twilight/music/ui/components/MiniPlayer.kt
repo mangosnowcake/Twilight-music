@@ -53,12 +53,12 @@ import kotlinx.coroutines.delay
  * the time label). Reading it higher up would redraw the whole screen four times a second.
  */
 @Composable
-fun rememberPlaybackPosition(connection: PlayerConnection, state: PlayerState): State<Long> {
+fun rememberPlaybackPosition(connection: PlayerConnection, state: PlayerState, visible: Boolean = true): State<Long> {
     val position = remember { mutableLongStateOf(connection.currentPositionMs) }
     // Re-read after a seek too, so the bar and time update while paused.
-    LaunchedEffect(state.isPlaying, state.currentSongId, state.positionJumps) {
+    LaunchedEffect(state.isPlaying, state.currentSongId, state.positionJumps, visible) {
         position.longValue = connection.currentPositionMs
-        while (state.isPlaying) {
+        while (state.isPlaying && visible) {
             delay(250)
             position.longValue = connection.currentPositionMs
         }

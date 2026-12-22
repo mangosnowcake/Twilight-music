@@ -148,6 +148,11 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="color_palette">Color palette</string>
+    <string name="custom_color">Custom color</string>
+    <string name="color_area">Color strength and brightness</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_code">Color code</string>
+    <string name="color_use">Use this color</string>
     <string name="colors_from_wallpaper">Colors from wallpaper</string>
     <string name="fade_out">Fade out</string>
     <string name="tabs">Tabs</string>

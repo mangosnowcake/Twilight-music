@@ -1,6 +1,9 @@
 package com.twilight.music
 
 import android.app.Application
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import android.content.Context
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -26,8 +29,15 @@ import com.twilight.music.data.AppSettings
 class AppContainer(context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val settings = SettingsRepository(context)
-    /** Settings, loaded once at start-up and kept ready, so screens never flash the defaults first. */
-    val currentSettings = settings.settings.stateIn(appScope, SharingStarted.Eagerly, AppSettings())
+    /**
+     * Settings, read before the first frame (a tiny local file) and kept ready. Starting with the defaults
+     * instead would build the whole screen twice and flash the wrong theme, tabs and sort order.
+     */
+    val currentSettings = settings.settings.stateIn(
+        appScope,
+        SharingStarted.Eagerly,
+        runBlocking { withTimeoutOrNull(500) { settings.settings.first() } } ?: AppSettings(),
+    )
     val music = MusicRepository(context, appScope, settings)
     val covers = CoverRepository(context)
     val playlists = PlaylistRepository(context, appScope)

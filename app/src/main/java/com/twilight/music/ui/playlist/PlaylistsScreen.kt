@@ -1,6 +1,7 @@
 package com.twilight.music.ui.playlist
 
 import androidx.compose.foundation.background
+import com.twilight.music.ui.components.popIn
 import androidx.compose.ui.res.stringResource
 import com.twilight.music.R
 import androidx.compose.foundation.clickable
@@ -97,7 +98,7 @@ fun PlaylistsScreen(
                 )
                 Button(
                     onClick = { creating = true },
-                    modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp).height(48.dp),
+                    modifier = Modifier.popIn().padding(start = 4.dp, top = 4.dp, bottom = 4.dp).height(48.dp),
                 ) {
                     Icon(Icons.Rounded.Add, null, Modifier.size(20.dp))
                     Spacer(Modifier.width(8.dp))
@@ -109,7 +110,7 @@ fun PlaylistsScreen(
             item(span = { GridItemSpan(maxLineSpan) }) { EmptyPlaylists() }
         }
         items(playlists, key = { it.id }) { playlist ->
-            PlaylistCard(playlist, library, onClick = { onPlaylist(playlist.id) })
+            PlaylistCard(playlist, library, onClick = { onPlaylist(playlist.id) }, modifier = Modifier.popIn())
         }
     }
 
@@ -133,7 +134,7 @@ fun PlaylistsScreen(
 @Composable
 private fun EmptyPlaylists() {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp),
+        Modifier.popIn().fillMaxWidth().padding(vertical = 48.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
@@ -163,7 +164,7 @@ private fun EmptyPlaylists() {
 
 @Composable
 fun PlaylistCard(playlist: Playlist, library: Library, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val count = playlist.songsIn(library).size
+    val count = remember(playlist, library) { playlist.songsIn(library).size }
     Column(
         modifier
             .clip(MaterialTheme.shapes.large)
@@ -190,7 +191,7 @@ fun PlaylistCover(playlist: Playlist, library: Library, modifier: Modifier, shap
     val covers = LocalCovers.current
     val custom = covers[CoverTarget.ForPlaylist(playlist.id).key]
     val songs = remember(playlist, library) { playlist.songsIn(library) }
-    val mosaic = songs.map { covers.artworkFor(it) }.distinct().take(4)
+    val mosaic = remember(songs, covers) { songs.asSequence().map { covers.artworkFor(it) }.distinct().take(4).toList() }
     if (custom == null && mosaic.size == 4) {
         Column(modifier.clip(shape)) {
             mosaic.chunked(2).forEach { row ->

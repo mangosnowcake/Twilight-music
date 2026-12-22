@@ -50,7 +50,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.twilight.music.data.AppSettings
 import com.twilight.music.ui.TwilightRoot
 import com.twilight.music.ui.theme.TwilightTheme
 
@@ -66,7 +65,7 @@ class MainActivity : ComponentActivity() {
         container.music.refreshIfLanguageChanged()
         val container = container
         setContent {
-            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            val settings by container.currentSettings.collectAsStateWithLifecycle()
             TwilightTheme(settings) {
                 PermissionGate {
                     LaunchedEffect(Unit) {

@@ -60,9 +60,8 @@ fun TwilightTheme(settings: AppSettings, content: @Composable () -> Unit) {
         settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         else -> {
-            val palette = TwilightPalette.entries.firstOrNull { it.name == settings.palette } ?: TwilightPalette.Twilight
             // Generated once per palette / light-dark choice, not on every redraw.
-            remember(palette, dark) { if (dark) palette.darkScheme() else palette.lightScheme() }
+            remember(settings.palette, dark) { schemeFor(settings.palette, dark) }
         }
     }
 

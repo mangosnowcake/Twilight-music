@@ -1,13 +1,21 @@
 package com.twilight.music.ui
 
 import androidx.compose.foundation.layout.add
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import com.twilight.music.ui.library.tabBackground
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.draw.drawWithContent
+import com.twilight.music.ui.components.LocalPageCovered
 import androidx.compose.ui.res.stringResource
 import com.twilight.music.R
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.graphics.Color
-import com.twilight.music.data.AppSettings
 import androidx.compose.ui.unit.dp
 import com.twilight.music.ui.components.fadingTopGlass
 import com.twilight.music.ui.components.glass
@@ -105,6 +113,23 @@ private enum class Tab(val route: String, @StringRes val labelRes: Int, val icon
     Settings("settings", R.string.tab_settings, Icons.Rounded.Settings),
 }
 
+/**
+ * Switching tabs: the pages swap at once and the new one's pieces pop in (see PageEntrance). Fading the
+ * pages as well would show them ghosting through each other halfway.
+ * Coming back from a detail page keeps the plain fade.
+ */
+private val TabEnter: AnimatedContentTransitionScope<NavBackStackEntry>.() -> EnterTransition = {
+    if (betweenTabs()) EnterTransition.None else fadeIn()
+}
+private val TabExit: AnimatedContentTransitionScope<NavBackStackEntry>.() -> ExitTransition = {
+    if (betweenTabs()) ExitTransition.None else fadeOut()
+}
+
+private fun isTab(route: String?) = Tab.entries.any { it.route == route }
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.betweenTabs() =
+    isTab(initialState.destination.route) && isTab(targetState.destination.route)
+
 object Routes {
     const val SEARCH = "search"
     fun album(id: Long) = "album/$id"
@@ -133,7 +158,7 @@ fun TwilightRoot() {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
-    val isTab = Tab.entries.any { it.route == route }
+    val isTab = isTab(route)
     val showChrome = route?.startsWith("cover/") != true
     // The tab bar stays on detail pages too (album, artist, playlist, search). If it appeared and
     // disappeared, the back button and the back gesture would show it at different moments
@@ -141,8 +166,12 @@ fun TwilightRoot() {
     // The tab you came from stays highlighted.
     var currentTab by rememberSaveable { mutableStateOf(Tab.Songs.route) }
     LaunchedEffect(route) { if (isTab && route != null) currentTab = route }
+    // Read by a tab page as it appears: did you just tap another tab, or come back from somewhere?
+    val tabSwitch = remember { TabSwitch() }
+    val switchedTab = remember(tabSwitch) { { tabSwitch.pending } }
+    LaunchedEffect(route) { if (!isTab) tabSwitch.pending = false }
     // Albums and Artists can be hidden in Settings; their pages stay reachable from songs and search.
-    val settings by LocalContext.current.container.settings.settings.collectAsStateWithLifecycle(AppSettings())
+    val settings by container.currentSettings.collectAsStateWithLifecycle()
     val visibleTabs = remember(settings.showAlbumsTab, settings.showArtistsTab) {
         Tab.entries.filter {
             when (it) {
@@ -175,6 +204,12 @@ fun TwilightRoot() {
         )
     }
 
+    // The tabs' gradient fades out on the way to a detail page and back in on return.
+    val tabStrength = animateFloatAsState(if (isTab || route == null) 1f else 0f, tween(260), label = "tabBackground")
+    // Once Now Playing fills the screen, everything behind it stops drawing (and animating).
+    val covered = remember(sheet) { derivedStateOf { sheet.fraction >= 1f } }
+    val hideWhenCovered = Modifier.drawWithContent { if (!covered.value) drawContent() }
+
     val openPlayer = remember(sheet) { { sheet.expand() } }
     val hazeState = rememberHazeState()
     val menuHost = remember { GlassMenuHost() }
@@ -184,6 +219,7 @@ fun TwilightRoot() {
         LocalOpenPlayer provides openPlayer,
         LocalGlassMenuHost provides menuHost,
         LocalBackdropBlur provides backdrop,
+        LocalPageCovered provides covered,
     ) {
       // Blurs while a bottom panel is open, so the see-through panel looks like frosted glass.
       Box(Modifier.fillMaxSize().backdropBlur(backdrop)) {
@@ -203,8 +239,8 @@ fun TwilightRoot() {
                         }
                         // The tab bar slides away as the player opens.
                         BottomBar(
-                            nav, currentTab, visibleTabs,
-                            Modifier
+                            nav, currentTab, visibleTabs, tabSwitch,
+                            hideWhenCovered
                                 .graphicsLayer { translationY = sheet.fraction * size.height }
                                 // Frosted glass: lists scroll visibly behind the tab bar.
                                 .glass(hazeState, tint = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f)),
@@ -220,7 +256,9 @@ fun TwilightRoot() {
                 // Pages fill the space behind the mini player too, so its frosted glass has something to blur.
                 modifier = Modifier
                     .padding(top = padding.calculateTopPadding())
-                    .hazeSource(hazeState),
+                    .then(hideWhenCovered)
+                    .hazeSource(hazeState)
+                    .tabBackground { tabStrength.value },
                 enterTransition = { fadeIn() + slideInHorizontally { it / 6 } },
                 exitTransition = { fadeOut() },
                 popEnterTransition = { fadeIn() },
@@ -236,8 +274,8 @@ fun TwilightRoot() {
                     }
                 },
             ) {
-                composable(Tab.Songs.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                  TabPage {
+                composable(Tab.Songs.route, enterTransition = TabEnter, exitTransition = TabExit) {
+                  TabPage(popIn = switchedTab()) {
                     SongsScreen(
                         library = library,
                         playerState = playerState,
@@ -246,14 +284,14 @@ fun TwilightRoot() {
                     )
                   }
                 }
-                composable(Tab.Albums.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    TabPage { AlbumsScreen(library, onAlbum = { nav.navigate(Routes.album(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
+                composable(Tab.Albums.route, enterTransition = TabEnter, exitTransition = TabExit) {
+                    TabPage(popIn = switchedTab()) { AlbumsScreen(library, onAlbum = { nav.navigate(Routes.album(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
                 }
-                composable(Tab.Artists.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    TabPage { ArtistsScreen(library, onArtist = { nav.navigate(Routes.artist(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
+                composable(Tab.Artists.route, enterTransition = TabEnter, exitTransition = TabExit) {
+                    TabPage(popIn = switchedTab()) { ArtistsScreen(library, onArtist = { nav.navigate(Routes.artist(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
                 }
-                composable(Tab.Playlists.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                  TabPage {
+                composable(Tab.Playlists.route, enterTransition = TabEnter, exitTransition = TabExit) {
+                  TabPage(popIn = switchedTab()) {
                     PlaylistsScreen(
                         playlists = playlists,
                         library = library,
@@ -278,8 +316,8 @@ fun TwilightRoot() {
                         )
                     }
                 }
-                composable(Tab.Settings.route, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
-                    TabPage { SettingsScreen() }
+                composable(Tab.Settings.route, enterTransition = TabEnter, exitTransition = TabExit) {
+                    TabPage(popIn = switchedTab()) { SettingsScreen() }
                 }
                 composable(Routes.SEARCH) { entry ->
                     SearchScreen(
@@ -345,7 +383,7 @@ fun TwilightRoot() {
         // A soft blur under the status bar: content scrolling up dissolves instead of hitting the clock.
         if (showChrome) {
             Box(
-                Modifier
+                hideWhenCovered
                     .fillMaxWidth()
                     .windowInsetsTopHeight(WindowInsets.statusBars.add(WindowInsets(top = 28.dp)))
                     .fadingTopGlass(hazeState),
@@ -387,8 +425,13 @@ private fun NavHostController.popIfCurrent(entry: NavBackStackEntry) {
     if (entry.lifecycle.currentState == Lifecycle.State.RESUMED) popBackStack()
 }
 
+/** Remembers whether the latest page change came from tapping another tab. */
+private class TabSwitch {
+    var pending = false
+}
+
 @Composable
-private fun BottomBar(nav: NavHostController, route: String?, tabs: List<Tab>, modifier: Modifier = Modifier) {
+private fun BottomBar(nav: NavHostController, route: String?, tabs: List<Tab>, tabSwitch: TabSwitch, modifier: Modifier = Modifier) {
     ShortNavigationBar(modifier, containerColor = Color.Transparent) {
         tabs.forEach { tab ->
             ShortNavigationBarItem(
@@ -399,6 +442,7 @@ private fun BottomBar(nav: NavHostController, route: String?, tabs: List<Tab>, m
                         nav.popBackStack(tab.route, inclusive = false)
                         return@ShortNavigationBarItem
                     }
+                    tabSwitch.pending = route != tab.route
                     nav.navigate(tab.route) {
                         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                         launchSingleTop = true

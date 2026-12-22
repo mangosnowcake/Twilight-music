@@ -44,8 +44,9 @@ try it, fork it or suggest changes.
 - Optional fade-out over the last 30 seconds
 
 **Customization**
-- Six color palettes (Twilight, Ocean, Sage, Peach, Rose and Slate), or your wallpaper's Material You
+- Seven two-tone color palettes (Dusk, Twilight, Ocean, Sage, Peach, Rose and Slate), or your wallpaper's Material You
   colors
+- A color picker to theme the app from any single color, with your recent colors saved
 - Light and dark themes
 - Show or hide the Albums and Artists tabs
 - English, Japanese, Traditional Chinese, Simplified Chinese and Korean: follows your phone's language, or pick one in Settings

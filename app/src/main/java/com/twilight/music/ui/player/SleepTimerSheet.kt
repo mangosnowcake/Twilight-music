@@ -47,7 +47,6 @@ import com.twilight.music.ui.components.GlassBottomSheet
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twilight.music.container
-import com.twilight.music.data.AppSettings
 import com.twilight.music.data.formatDuration
 import com.twilight.music.playback.SleepTimer
 import com.twilight.music.playback.SleepTimerState
@@ -73,7 +72,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
     val container = LocalContext.current.container
     val timer = container.sleepTimer
     val state by timer.state.collectAsStateWithLifecycle()
-    val settings by container.settings.settings.collectAsStateWithLifecycle(AppSettings())
+    val settings by container.currentSettings.collectAsStateWithLifecycle()
 
     // Turning the timer off slides the panel closed (rather than leaving it open on the picker).
     // The timer is cancelled only once the panel is gone: cancelling first would swap the panel's

@@ -36,8 +36,13 @@ class EmbeddedArtFetcher(
 
     override suspend fun fetch(): FetchResult? = withContext(Dispatchers.IO) {
         val target = options.size.width.pxOrElse { 512 }.coerceIn(64, 1024)
+        // Already looked and found nothing: don't open the file again each time its row scrolls by.
+        if (data.songUri in withoutArt) error("No artwork for ${data.songUri}")
         val bitmap = load(data.songUri, target) ?: loadFromAlbum(target)
-            ?: error("No artwork for ${data.songUri}")
+        if (bitmap == null) {
+            withoutArt += data.songUri
+            error("No artwork for ${data.songUri}")
+        }
         ImageFetchResult(image = bitmap.asImage(), isSampled = true, dataSource = DataSource.DISK)
     }
 
@@ -99,8 +104,14 @@ class EmbeddedArtFetcher(
         private class AlbumArtSong(val uri: Uri?)
         private val albumArtSong = ConcurrentHashMap<Long, AlbumArtSong>()
 
+        /** Songs with no picture anywhere, neither their own nor on their album. */
+        private val withoutArt: MutableSet<Uri> = ConcurrentHashMap.newKeySet()
+
         /** Forget what was found, e.g. after a rescan picked up new or changed files. */
-        fun clearAlbumCache() = albumArtSong.clear()
+        fun clearAlbumCache() {
+            albumArtSong.clear()
+            withoutArt.clear()
+        }
     }
 
     class Factory(private val context: Context) : Fetcher.Factory<EmbeddedArt> {

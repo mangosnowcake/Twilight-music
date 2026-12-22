@@ -104,12 +104,13 @@ import kotlin.math.roundToInt
 
 /**
  * How open the player is: 0 = mini player pill, 1 = full Now Playing screen.
- * Every way of opening or closing (tap, swipe, close button, back gesture) moves this one
- * value with the same spring, so they all look the same.
+ * Every way of opening or closing (tap, swipe, close button, back gesture) moves this one value.
+ * Taps always move at the same pace; a swipe carries on at the speed of the finger.
  */
 @Stable
 class PlayerSheetState internal constructor(private val scope: CoroutineScope) {
-    internal val progress = Animatable(0f)
+    // Bounded, so a fast flick stops cleanly at the end instead of running past it.
+    internal val progress = Animatable(0f).apply { updateBounds(0f, 1f) }
 
     /** Where the player is heading: 0f closed or 1f open. */
     var target by mutableFloatStateOf(0f)
@@ -126,9 +127,29 @@ class PlayerSheetState internal constructor(private val scope: CoroutineScope) {
         scope.launch { progress.snapTo(0f) }
     }
 
-    internal fun animateTo(value: Float, velocity: Float = 0f) {
+    internal fun animateTo(value: Float) {
         target = value
-        scope.launch { progress.animateTo(value, Motion, initialVelocity = velocity) }
+        scope.launch { progress.animateTo(value, Motion) }
+    }
+
+    /**
+     * Finishes a swipe at the pace of the finger: a quick flick snaps to the end, a slow drag glides there.
+     * [velocity] is in screens per second (positive = opening).
+     */
+    private fun fling(value: Float, velocity: Float) {
+        target = value
+        // Only speed towards where it's heading counts; a swipe that's being undone returns gently.
+        val speed = (if (value == 1f) velocity else -velocity).coerceIn(0f, MAX_SPEED)
+        // How long a spring takes depends on the square root of its stiffness, so this makes the time
+        // shrink evenly as the finger gets faster.
+        val pace = SLOW_PACE + PACE_PER_SPEED * speed
+        scope.launch {
+            progress.animateTo(
+                value,
+                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = pace * pace, visibilityThreshold = 0.001f),
+                initialVelocity = velocity,
+            )
+        }
     }
 
     /** Follows a finger or back gesture directly, without animation. */
@@ -163,7 +184,7 @@ class PlayerSheetState internal constructor(private val scope: CoroutineScope) {
                 else -> 0f
             }
         }
-        animateTo(to, velocity)
+        fling(to, velocity)
     }
 
     private companion object {
@@ -171,6 +192,11 @@ class PlayerSheetState internal constructor(private val scope: CoroutineScope) {
         const val FLICK = 0.4f
         const val MIN_FLICK_DISTANCE = 0.02f
         const val STRONG_FLICK_BACK = 3f
+
+        /** Speeds are in screens per second. A slow drag settles in about 0.6 s, a fast flick in under 0.3 s. */
+        const val MAX_SPEED = 7f
+        const val SLOW_PACE = 12f
+        const val PACE_PER_SPEED = 6f
         val Motion = spring<Float>(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow, visibilityThreshold = 0.001f)
     }
 }
@@ -318,11 +344,7 @@ fun ExpandablePlayer(
                     translationY = (1f - a) * 48.dp.toPx()
                 }
                 .clip(RoundedCornerShape(with(density) { corner.toDp() }))
-                // Frosted glass: blur whatever scrolls behind the pill, with a light see-through tint.
-                .hazeBlur(HazeInput.Sources(hazeState), glassStyle)
                 .border(1.dp, colors.onSurface.copy(alpha = 0.08f * (1f - p)), RoundedCornerShape(with(density) { corner.toDp() }))
-                // As it opens into Now Playing, a solid background fades in over the glass.
-                .background(colors.surface.copy(alpha = p))
                 .pointerInput(sheet) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -379,6 +401,15 @@ fun ExpandablePlayer(
                     },
                 ),
         ) {
+            // Frosted glass: blur whatever scrolls behind the pill, with a light see-through tint. As it opens
+            // into Now Playing a solid background fades in over it; fully open, the blur isn't needed at all.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .then(if (p < 1f) Modifier.hazeBlur(HazeInput.Sources(hazeState), glassStyle) else Modifier)
+                    .background(colors.surface.copy(alpha = p)),
+            )
+
             // Now Playing, laid out at full-screen size. Kept off-screen while closed so it can't be tapped,
             // but still measured so we always know where the big cover goes.
             Box(
@@ -400,6 +431,7 @@ fun ExpandablePlayer(
                     onAddToPlaylist = onAddToPlaylist,
                     onArtworkPlaced = { tracker.art = it; tracker.update() },
                     songChanging = songChanging,
+                    visible = p > 0f,
                     onNextClick = { if (!carousel.skip(-1)) connection.next() },
                     onPreviousClick = {
                         // Like most players: past 3 s, ⏮ restarts the song instead of going back.

@@ -1,6 +1,7 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.layout.Arrangement
+import com.twilight.music.ui.components.popIn
 import androidx.compose.ui.res.stringResource
 import com.twilight.music.R
 import androidx.compose.foundation.layout.Box
@@ -97,7 +98,7 @@ fun SongsScreen(
         }
         item(key = "actions") {
             Row(
-                Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                Modifier.popIn().padding(horizontal = 20.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
@@ -136,6 +137,7 @@ fun SongsScreen(
                 isPlaying = playerState.isPlaying && song.id == playerState.currentSongId,
                 onClick = { container.player.playSongs(songs, songs.indexOf(song)) },
                 actions = actions,
+                modifier = Modifier.popIn(),
             )
         }
     }

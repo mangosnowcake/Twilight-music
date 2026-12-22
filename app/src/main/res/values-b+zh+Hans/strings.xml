@@ -138,6 +138,11 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="color_palette">配色</string>
+    <string name="custom_color">自定义颜色</string>
+    <string name="color_area">颜色浓淡与亮度</string>
+    <string name="color_hue">色相</string>
+    <string name="color_code">颜色代码</string>
+    <string name="color_use">使用这个颜色</string>
     <string name="colors_from_wallpaper">使用壁纸颜色</string>
     <string name="fade_out">淡出</string>
     <string name="tabs">标签页</string>

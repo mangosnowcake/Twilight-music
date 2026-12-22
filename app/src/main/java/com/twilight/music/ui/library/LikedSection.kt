@@ -1,6 +1,7 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.background
+import com.twilight.music.ui.components.popIn
 import androidx.compose.ui.res.stringResource
 import com.twilight.music.R
 import androidx.compose.foundation.clickable
@@ -55,7 +56,7 @@ fun LikedSection(
     val openPlayer = LocalOpenPlayer.current
     Column(modifier.fillMaxWidth().padding(bottom = 12.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
+            Modifier.popIn().fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -82,6 +83,7 @@ fun LikedSection(
                 Column(
                     Modifier
                         .animateItem()
+                        .popIn()
                         .width(132.dp)
                         .clip(MaterialTheme.shapes.large)
                         // The song already playing opens Now Playing instead of restarting.

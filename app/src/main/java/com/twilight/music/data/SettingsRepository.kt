@@ -14,20 +14,25 @@ enum class ThemeMode { System, Light, Dark }
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
-    val dynamicColor: Boolean = true,
+    val dynamicColor: Boolean = false,
     val customSleepMinutes: Int = 20,
     val sleepFadeOut: Boolean = true,
     val songSort: SongSort = SongSort.Title,
     /** Folders the user switched off; their songs are left out of the library. */
     val excludedFolders: Set<String> = emptySet(),
-    /** Name of the chosen [com.twilight.music.ui.theme.TwilightPalette]. */
-    val palette: String = "Twilight",
+    /** Name of the chosen [com.twilight.music.ui.theme.TwilightPalette], or a single color's code ("#7A52A6"). */
+    val palette: String = "Dusk",
+    /** Codes of the single colors picked lately, newest first. */
+    val recentColors: List<String> = emptyList(),
     /** Whether the Albums and Artists tabs show in the bottom bar. */
     val showAlbumsTab: Boolean = true,
     val showArtistsTab: Boolean = true,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
+
+/** With the seven palettes and the "+", this fills three rows of circles. */
+private const val MAX_RECENT_COLORS = 7
 
 class SettingsRepository(context: Context) {
     private val store = context.applicationContext.dataStore
@@ -40,6 +45,7 @@ class SettingsRepository(context: Context) {
         val songSort = stringPreferencesKey("song_sort")
         val excludedFolders = stringSetPreferencesKey("excluded_folders")
         val palette = stringPreferencesKey("palette")
+        val recentColors = stringPreferencesKey("recent_colors")
         val albumsTab = booleanPreferencesKey("show_albums_tab")
         val artistsTab = booleanPreferencesKey("show_artists_tab")
     }
@@ -47,12 +53,13 @@ class SettingsRepository(context: Context) {
     val settings: Flow<AppSettings> = store.data.map { p ->
         AppSettings(
             themeMode = p[Keys.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.System,
-            dynamicColor = p[Keys.dynamic] ?: true,
+            dynamicColor = p[Keys.dynamic] ?: false,
             customSleepMinutes = p[Keys.customSleep] ?: 20,
             sleepFadeOut = p[Keys.fadeOut] ?: true,
             songSort = p[Keys.songSort]?.let { runCatching { SongSort.valueOf(it) }.getOrNull() } ?: SongSort.Title,
             excludedFolders = p[Keys.excludedFolders].orEmpty(),
-            palette = p[Keys.palette] ?: "Twilight",
+            palette = p[Keys.palette] ?: "Dusk",
+            recentColors = p[Keys.recentColors].orEmpty().split(',').filter { it.isNotEmpty() },
             showAlbumsTab = p[Keys.albumsTab] ?: true,
             showArtistsTab = p[Keys.artistsTab] ?: true,
         )
@@ -73,6 +80,15 @@ class SettingsRepository(context: Context) {
     suspend fun setPalette(name: String) = store.edit {
         it[Keys.palette] = name
         it[Keys.dynamic] = false
+    }
+
+    /** Uses a single color for the whole app, and keeps it among the recent ones. */
+    suspend fun setCustomColor(code: String) = store.edit {
+        it[Keys.palette] = code
+        it[Keys.dynamic] = false
+        val recent = it[Keys.recentColors].orEmpty().split(',').filter { c -> c.isNotEmpty() }
+        // Picking one that's already there leaves the row as it is, so circles don't jump around.
+        if (code !in recent) it[Keys.recentColors] = (listOf(code) + recent).take(MAX_RECENT_COLORS).joinToString(",")
     }
 
     suspend fun setShowAlbumsTab(show: Boolean) = store.edit { it[Keys.albumsTab] = show }

@@ -138,6 +138,11 @@
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
     <string name="color_palette">カラーパレット</string>
+    <string name="custom_color">カスタムカラー</string>
+    <string name="color_area">色の濃さと明るさ</string>
+    <string name="color_hue">色相</string>
+    <string name="color_code">カラーコード</string>
+    <string name="color_use">この色を使う</string>
     <string name="colors_from_wallpaper">壁紙の色を使う</string>
     <string name="fade_out">フェードアウト</string>
     <string name="tabs">タブ</string>

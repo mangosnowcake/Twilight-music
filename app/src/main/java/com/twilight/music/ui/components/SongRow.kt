@@ -1,6 +1,11 @@
 package com.twilight.music.ui.components
 
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.State
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.res.stringResource
 import com.twilight.music.R
 import androidx.annotation.StringRes
@@ -13,7 +18,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.Icon
@@ -162,30 +165,38 @@ fun SongMenu(song: Song, actions: SongActions, open: Boolean, onOpenChange: (Boo
     if (open) SongActionsSheet(song, actions, onDismiss = { onOpenChange(false) })
 }
 
-/** Three little bouncing bars that show which song is playing. */
+/**
+ * True while Now Playing covers the pages completely. Pages then stop drawing and animating: nobody can
+ * see them, and every frame they'd draw would also redo the frosted glass on top of them.
+ */
+val LocalPageCovered = staticCompositionLocalOf<State<Boolean>> { mutableStateOf(false) }
+
+/**
+ * Three little bouncing bars that show which song is playing. The animation only exists while it can be
+ * seen moving, and is read only while drawing, so it never rebuilds or re-measures the row.
+ */
 @Composable
 fun EqualizerBars(animate: Boolean, color: Color, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "eq")
-    val heights = listOf(0, 180, 360).map { offset ->
-        transition.animateFloat(
-            initialValue = 0.3f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(420, delayMillis = offset), RepeatMode.Reverse),
-            label = "bar",
-        )
-    }
-    Row(modifier.height(18.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.Bottom) {
-        heights.forEach { h ->
-            Box(
-                Modifier
-                    .width(4.dp)
-                    .fillMaxHeightFraction(if (animate) h.value else 0.35f)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(color),
+    val moving = animate && !LocalPageCovered.current.value
+    val heights = if (moving) {
+        val transition = rememberInfiniteTransition(label = "eq")
+        listOf(0, 180, 360).map { offset ->
+            transition.animateFloat(
+                initialValue = 0.3f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(tween(420, delayMillis = offset), RepeatMode.Reverse),
+                label = "bar",
             )
+        }
+    } else {
+        null
+    }
+    Canvas(modifier.size(18.dp)) {
+        val bar = 4.dp.toPx()
+        val step = 7.dp.toPx()
+        repeat(3) { i ->
+            val h = size.height * (heights?.get(i)?.value ?: 0.35f)
+            drawRoundRect(color, Offset(i * step, size.height - h), Size(bar, h), CornerRadius(bar / 2))
         }
     }
 }
-
-private fun Modifier.fillMaxHeightFraction(fraction: Float) =
-    this.then(Modifier.height((18 * fraction).dp))

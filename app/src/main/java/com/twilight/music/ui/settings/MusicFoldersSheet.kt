@@ -38,7 +38,6 @@ import com.twilight.music.ui.components.GlassBottomSheet
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twilight.music.container
-import com.twilight.music.data.AppSettings
 import com.twilight.music.ui.library.plural
 import kotlinx.coroutines.launch
 
@@ -47,7 +46,7 @@ import kotlinx.coroutines.launch
 fun MusicFoldersSheet(onDismiss: () -> Unit) {
     val container = LocalContext.current.container
     val folders by container.music.folders.collectAsStateWithLifecycle()
-    val settings by container.settings.settings.collectAsStateWithLifecycle(AppSettings())
+    val settings by container.currentSettings.collectAsStateWithLifecycle()
     val excluded = settings.excludedFolders
     val scope = rememberCoroutineScope()
 

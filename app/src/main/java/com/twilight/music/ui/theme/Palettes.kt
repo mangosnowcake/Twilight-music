@@ -1,6 +1,11 @@
 package com.twilight.music.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.toArgb
+import kotlin.math.atan2
+import kotlin.math.cbrt
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 import com.twilight.music.R
 import androidx.annotation.StringRes
 import androidx.compose.material3.darkColorScheme
@@ -12,9 +17,12 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /**
- * Twilight's built-in color palettes. Each is described by a few hues and how colorful they are;
- * the full light and dark schemes are generated from that, the way Material 3 does it:
- * every role is a fixed "tone" (lightness) of one of five tonal palettes.
+ * Twilight's built-in color palettes. Each one is a pair of tones, like the app icon's purple and beige:
+ * a main color, and a pale partner.
+ *
+ * By day the main color sits on paper tinted with the partner; by night the partner glows on a deep
+ * version of the main color. Every role of the theme is a fixed "tone" (lightness) of one of these colors,
+ * so all palettes are equally easy to read.
  *
  * Hues are CIE LCh angles (0 = pink-red, 60 = orange, 100 = yellow, 140 = green,
  * 220 = teal, 270 = blue, 305 = violet). Chroma is colorfulness: ~10 is almost grey,
@@ -22,65 +30,112 @@ import kotlin.math.sin
  */
 enum class TwilightPalette(
     @StringRes val labelRes: Int,
-    val primaryHue: Float,
-    val primaryChroma: Float,
-    val secondaryHue: Float,
-    val tertiaryHue: Float,
-    val neutralChroma: Float = 4f,
+    mainHue: Float,
+    mainChroma: Float,
+    partnerHue: Float,
+    partnerChroma: Float,
+    accentHue: Float,
+    accentChroma: Float = 38f,
 ) {
-    Twilight(R.string.palette_twilight, primaryHue = 300f, primaryChroma = 38f, secondaryHue = 330f, tertiaryHue = 20f),
-    // The app icon's colors: indigo night sky, violet dusk and a peach glow at the horizon.
-    Dusk(R.string.palette_dusk, primaryHue = 280f, primaryChroma = 40f, secondaryHue = 310f, tertiaryHue = 55f),
-    Ocean(R.string.palette_ocean, primaryHue = 255f, primaryChroma = 36f, secondaryHue = 230f, tertiaryHue = 300f),
-    Sage(R.string.palette_sage, primaryHue = 140f, primaryChroma = 30f, secondaryHue = 120f, tertiaryHue = 200f),
-    Peach(R.string.palette_peach, primaryHue = 50f, primaryChroma = 38f, secondaryHue = 30f, tertiaryHue = 100f),
-    Rose(R.string.palette_rose, primaryHue = 10f, primaryChroma = 36f, secondaryHue = 350f, tertiaryHue = 60f),
-    Slate(R.string.palette_slate, primaryHue = 260f, primaryChroma = 12f, secondaryHue = 260f, tertiaryHue = 300f, neutralChroma = 3f),
+    /** The app icon: soft purple and beige, with its peach horizon. The default. */
+    Dusk(R.string.palette_dusk, 308f, 46f, partnerHue = 85f, partnerChroma = 17f, accentHue = 58f),
+    /** Lavender and blush. */
+    Twilight(R.string.palette_twilight, 292f, 42f, partnerHue = 358f, partnerChroma = 15f, accentHue = 345f),
+    /** Deep blue and sea foam. */
+    Ocean(R.string.palette_ocean, 262f, 42f, partnerHue = 195f, partnerChroma = 16f, accentHue = 205f, accentChroma = 30f),
+    /** Leaf green and butter. */
+    Sage(R.string.palette_sage, 145f, 32f, partnerHue = 100f, partnerChroma = 22f, accentHue = 85f),
+    /** Coral and vanilla. */
+    Peach(R.string.palette_peach, 45f, 48f, partnerHue = 78f, partnerChroma = 24f, accentHue = 90f),
+    /** Rose and lilac. */
+    Rose(R.string.palette_rose, 5f, 44f, partnerHue = 318f, partnerChroma = 15f, accentHue = 320f),
+    /** Slate and stone. */
+    Slate(R.string.palette_slate, 262f, 14f, partnerHue = 80f, partnerChroma = 7f, accentHue = 60f, accentChroma = 16f),
     ;
 
-    private val primary get() = Tones(primaryHue, primaryChroma)
-    private val secondary get() = Tones(secondaryHue, primaryChroma * 0.4f)
-    private val tertiary get() = Tones(tertiaryHue, primaryChroma * 0.8f)
-    private val neutral get() = Tones(primaryHue, neutralChroma)
-    private val neutralVariant get() = Tones(primaryHue, neutralChroma * 2f)
+    private val colors = TonePair(Tones(mainHue, mainChroma), Tones(partnerHue, partnerChroma), Tones(accentHue, accentChroma))
 
-    /** A few sample colors for the picker in Settings. */
-    fun swatch(dark: Boolean): List<Color> =
-        if (dark) listOf(primary(80), secondary(70), tertiary(75)) else listOf(primary(40), secondary(60), tertiary(55))
+    /** The pair of soft colors that stands for this palette in Settings; the same in light and dark mode. */
+    fun tones(): Pair<Color, Color> = colors.main(72) to colors.partner(91)
 
-    fun lightScheme(): ColorScheme {
-        val p = primary; val s = secondary; val t = tertiary; val n = neutral; val nv = neutralVariant
-        return lightColorScheme(
-            primary = p(40), onPrimary = p(100), primaryContainer = p(90), onPrimaryContainer = p(10), inversePrimary = p(80),
-            secondary = s(40), onSecondary = s(100), secondaryContainer = s(90), onSecondaryContainer = s(10),
-            tertiary = t(40), onTertiary = t(100), tertiaryContainer = t(90), onTertiaryContainer = t(10),
-            background = n(98), onBackground = n(10), surface = n(98), onSurface = n(10),
-            surfaceVariant = nv(90), onSurfaceVariant = nv(30), surfaceTint = p(40),
-            inverseSurface = n(20), inverseOnSurface = n(95),
-            error = Color(0xFFBA1A1A), onError = Color.White, errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
-            outline = nv(50), outlineVariant = nv(80), scrim = Color.Black,
-            surfaceBright = n(98), surfaceDim = n(87),
-            surfaceContainerLowest = n(100), surfaceContainerLow = n(96), surfaceContainer = n(94),
-            surfaceContainerHigh = n(92), surfaceContainerHighest = n(90),
-        )
-    }
+    fun scheme(dark: Boolean): ColorScheme = if (dark) colors.dark() else colors.light()
+}
 
-    fun darkScheme(): ColorScheme {
-        val p = primary; val s = secondary; val t = tertiary; val n = neutral; val nv = neutralVariant
-        return darkColorScheme(
-            primary = p(80), onPrimary = p(20), primaryContainer = p(30), onPrimaryContainer = p(90), inversePrimary = p(40),
-            secondary = s(80), onSecondary = s(20), secondaryContainer = s(30), onSecondaryContainer = s(90),
-            tertiary = t(80), onTertiary = t(20), tertiaryContainer = t(30), onTertiaryContainer = t(90),
-            background = n(6), onBackground = n(90), surface = n(6), onSurface = n(90),
-            surfaceVariant = nv(30), onSurfaceVariant = nv(80), surfaceTint = p(80),
-            inverseSurface = n(90), inverseOnSurface = n(20),
-            error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
-            outline = nv(60), outlineVariant = nv(30), scrim = Color.Black,
-            surfaceBright = n(24), surfaceDim = n(6),
-            surfaceContainerLowest = n(4), surfaceContainerLow = n(10), surfaceContainer = n(12),
-            surfaceContainerHigh = n(17), surfaceContainerHighest = n(22),
-        )
-    }
+/** The theme for a saved choice: a palette's name, or the code of a single color ("#7A52A6"). */
+fun schemeFor(choice: String, dark: Boolean): ColorScheme =
+    parseColorCode(choice)?.let { singleColorScheme(it, dark) }
+        ?: (TwilightPalette.entries.firstOrNull { it.name == choice } ?: TwilightPalette.Dusk).scheme(dark)
+
+/**
+ * A whole theme from one color: everything is a lighter, darker or paler version of it. Buttons use the
+ * color itself, nudged lighter or darker only as far as needed to keep their text readable.
+ */
+fun singleColorScheme(color: Color, dark: Boolean): ColorScheme {
+    val (tone, chroma, hue) = colorToLch(color)
+    val c = chroma.coerceAtMost(70f)
+    val main = Tones(hue, c)
+    val pair = TonePair(
+        main = main,
+        partner = Tones(hue, (c * 0.4f).coerceAtMost(17f)),
+        accent = Tones(hue, c * 0.75f),
+        lightPrimaryTone = tone.roundToInt().coerceIn(28, 44),
+        darkPrimary = main(tone.roundToInt().coerceIn(72, 90)),
+    )
+    return if (dark) pair.dark() else pair.light()
+}
+
+/** "#7A52A6" */
+fun colorCode(color: Color): String = "#%06X".format(color.toArgb() and 0xFFFFFF)
+
+/** Reads a color code, with or without the "#"; null if it isn't one. */
+fun parseColorCode(text: String): Color? {
+    val digits = text.trim().removePrefix("#")
+    if (digits.length != 6 || digits.any { it.digitToIntOrNull(16) == null }) return null
+    return Color(0xFF000000 or digits.toLong(16))
+}
+
+/** The recipe every theme is made with; see [TwilightPalette]. */
+private class TonePair(
+    val main: Tones,
+    val partner: Tones,
+    val accent: Tones,
+    val lightPrimaryTone: Int = 44,
+    val darkPrimary: Color = partner(90),
+) {
+    private val soft = Tones(main.hue, main.chroma * 0.48f)
+    private val ink = Tones(main.hue, main.chroma * 0.26f)
+    private val night = Tones(main.hue, (main.chroma * 0.32f).coerceAtMost(16f))
+    private val paper = Tones(partner.hue, partner.chroma * 0.42f)
+
+    /** By day: the main color on paper tinted with its partner. */
+    fun light(): ColorScheme = lightColorScheme(
+        primary = main(lightPrimaryTone), onPrimary = paper(99), primaryContainer = soft(87), onPrimaryContainer = main(18), inversePrimary = main(80),
+        secondary = soft(42), onSecondary = paper(99), secondaryContainer = soft(87), onSecondaryContainer = main(20),
+        tertiary = accent(45), onTertiary = paper(99), tertiaryContainer = accent(88), onTertiaryContainer = accent(18),
+        background = paper(96), onBackground = ink(13), surface = paper(96), onSurface = ink(13),
+        surfaceVariant = paper(88), onSurfaceVariant = ink(36), surfaceTint = main(45),
+        inverseSurface = ink(22), inverseOnSurface = paper(95),
+        error = Color(0xFFBA1A1A), onError = Color.White, errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002),
+        outline = ink(52), outlineVariant = paper(80), scrim = Color.Black,
+        surfaceBright = paper(97), surfaceDim = paper(86),
+        surfaceContainerLowest = paper(99), surfaceContainerLow = paper(94), surfaceContainer = paper(92),
+        surfaceContainerHigh = paper(90), surfaceContainerHighest = paper(87),
+    )
+
+    /** By night: the partner glowing on a deep version of the main color. */
+    fun dark(): ColorScheme = darkColorScheme(
+        primary = darkPrimary, onPrimary = main(22), primaryContainer = main(36), onPrimaryContainer = partner(93), inversePrimary = main(45),
+        secondary = soft(80), onSecondary = main(20), secondaryContainer = soft(31), onSecondaryContainer = partner(92),
+        tertiary = accent(80), onTertiary = accent(20), tertiaryContainer = accent(33), onTertiaryContainer = accent(90),
+        background = night(8), onBackground = paper(92), surface = night(8), onSurface = paper(92),
+        surfaceVariant = night(30), onSurfaceVariant = paper(77), surfaceTint = main(80),
+        inverseSurface = paper(90), inverseOnSurface = night(20),
+        error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6),
+        outline = night(60), outlineVariant = night(32), scrim = Color.Black,
+        surfaceBright = night(27), surfaceDim = night(8),
+        surfaceContainerLowest = night(5), surfaceContainerLow = night(12), surfaceContainer = night(15),
+        surfaceContainerHigh = night(20), surfaceContainerHighest = night(25),
+    )
 }
 
 /** One tonal palette: a hue at a given colorfulness, at any tone from 0 (black) to 100 (white). */
@@ -95,19 +150,21 @@ private class Tones(val hue: Float, val chroma: Float) {
 private fun lchToColor(l: Double, c: Double, hDeg: Double): Color {
     if (l <= 0.0) return Color.Black
     if (l >= 100.0) return Color.White
-    var lo = 0.0
-    var hi = c
-    var best = labToRgb(l, 0.0, 0.0)!!
-    repeat(18) {
-        val mid = (lo + hi) / 2
-        val h = hDeg * PI / 180
-        val rgb = labToRgb(l, mid * cos(h), mid * sin(h))
-        if (rgb != null) { best = rgb; lo = mid } else hi = mid
-    }
-    // Try the full chroma first (common case).
     val h = hDeg * PI / 180
-    labToRgb(l, c * cos(h), c * sin(h))?.let { best = it }
-    return Color(best[0].toFloat(), best[1].toFloat(), best[2].toFloat())
+    fun at(chroma: Double) = labToRgb(l, chroma * cos(h), chroma * sin(h))
+    var best = at(c)
+    if (best == null) {
+        var lo = 0.0
+        var hi = c
+        best = at(0.0)!!
+        repeat(18) {
+            val mid = (lo + hi) / 2
+            val rgb = at(mid)
+            if (rgb != null) { best = rgb; lo = mid } else hi = mid
+        }
+    }
+    val rgb = best!!
+    return Color(rgb[0].toFloat(), rgb[1].toFloat(), rgb[2].toFloat())
 }
 
 /** Lab (D65) → gamma-encoded sRGB in 0..1, or null if outside the sRGB gamut. */
@@ -129,4 +186,18 @@ private fun labToRgb(l: Double, a: Double, b: Double): DoubleArray? {
         return if (c <= 0.0031308) 12.92 * c else 1.055 * c.pow(1 / 2.4) - 0.055
     }
     return doubleArrayOf(gamma(rl), gamma(gl), gamma(bl))
+}
+
+/** sRGB → CIE LCh(ab): tone (0..100), chroma and hue (0..360). The reverse of [lchToColor]. */
+private fun colorToLch(color: Color): Triple<Float, Float, Float> {
+    fun linear(v: Float): Double = if (v <= 0.04045f) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+    val r = linear(color.red); val g = linear(color.green); val b = linear(color.blue)
+    fun f(t: Double) = if (t > (6.0 / 29).pow(3)) cbrt(t) else t / (3 * (6.0 / 29).pow(2)) + 4.0 / 29
+    val fx = f((0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047)
+    val fy = f(0.2126729 * r + 0.7151522 * g + 0.0721750 * b)
+    val fz = f((0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883)
+    val a = 500 * (fx - fy)
+    val bb = 200 * (fy - fz)
+    val hue = Math.toDegrees(atan2(bb, a)).let { if (it < 0) it + 360 else it }
+    return Triple((116 * fy - 16).toFloat(), hypot(a, bb).toFloat(), hue.toFloat())
 }

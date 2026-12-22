@@ -156,6 +156,8 @@ fun NowPlayingScreen(
     /** ⏮ / ⏭ actions; ExpandablePlayer routes them through the cover carousel. */
     onPreviousClick: () -> Unit = {},
     onNextClick: () -> Unit = {},
+    /** False while the player is closed. It stays built (so opening is instant) but stops animating. */
+    visible: Boolean = true,
 ) {
     val context = LocalContext.current
     val container = context.container
@@ -197,7 +199,7 @@ fun NowPlayingScreen(
     var showQueue by remember { mutableStateOf(false) }
     var showSleep by remember { mutableStateOf(false) }
 
-    val position = rememberPlaybackPosition(player, playerState)
+    val position = rememberPlaybackPosition(player, playerState, visible)
     val duration = playerState.durationMs.takeIf { it > 0 } ?: song.durationMs
 
     Box(
@@ -292,6 +294,7 @@ fun NowPlayingScreen(
                 progress = { if (duration > 0) position.value.toFloat() / duration else 0f },
                 playing = playerState.isPlaying,
                 onSeek = { player.seekTo((it * duration).toLong()) },
+                visible = visible,
             )
             Row(Modifier.fillMaxWidth()) {
                 PositionText(position)
@@ -342,6 +345,7 @@ fun NowPlayingScreen(
                 val sleepShift by animateDpAsState(if (sleepActive) 0.dp else (-12).dp, tween(400), label = "sleepShift")
                 SleepTimerButton(
                     active = sleepActive,
+                    visible = visible,
                     label = sleepLabel(sleepState),
                     onClick = { showSleep = true },
                     modifier = Modifier.height(44.dp).offset(x = sleepShift),
@@ -598,17 +602,22 @@ private fun ModeToggle(icon: ImageVector, label: String, on: Boolean, onClick: (
  * theme's colors (amber into the main color and back), so it's clear at a glance that it's on.
  */
 @Composable
-private fun SleepTimerButton(active: Boolean, label: String, onClick: () -> Unit, modifier: Modifier) {
+private fun SleepTimerButton(active: Boolean, visible: Boolean, label: String, onClick: () -> Unit, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
     val content by animateColorAsState(if (active) colors.onTertiary else colors.onSurfaceVariant, tween(400), label = "sleepFg")
     val fill by animateFloatAsState(if (active) 1f else 0f, tween(400), label = "sleepFill")
     // 0 → 1 over and over: how far the gradient has flowed along the button.
-    val flow by rememberInfiniteTransition(label = "sleepFlow").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(4000, easing = LinearEasing), RepeatMode.Restart),
-        label = "flow",
-    )
+    // Only runs while there's a timer to show.
+    val flow = if (active && visible) {
+        rememberInfiniteTransition(label = "sleepFlow").animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(4000, easing = LinearEasing), RepeatMode.Restart),
+            label = "flow",
+        )
+    } else {
+        null
+    }
     val gradient = listOf(colors.tertiary, colors.primary, colors.tertiary)
     TextButton(
         onClick = onClick,
@@ -618,7 +627,7 @@ private fun SleepTimerButton(active: Boolean, label: String, onClick: () -> Unit
                 if (fill > 0f) {
                     // A gradient twice the button's width, sliding along; mirrored so it loops seamlessly.
                     val w = size.width
-                    val shift = flow * 2 * w
+                    val shift = (flow?.value ?: 0f) * 2 * w
                     drawRect(
                         Brush.linearGradient(
                             gradient,

@@ -1,6 +1,13 @@
 package com.twilight.music.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.Color
+import com.twilight.music.ui.theme.colorCode
+import com.twilight.music.ui.theme.parseColorCode
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.twilight.music.ui.components.popIn
 import android.app.Activity
 import com.twilight.music.data.AppLanguage
 import com.twilight.music.ui.components.GlassBottomSheet
@@ -60,11 +67,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.ui.graphics.luminance
 import com.twilight.music.ui.theme.TwilightPalette
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.semantics.contentDescription
@@ -75,7 +79,6 @@ import androidx.compose.material.icons.rounded.Person
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twilight.music.container
-import com.twilight.music.data.AppSettings
 import com.twilight.music.data.ThemeMode
 import com.twilight.music.ui.library.LibraryHeader
 import com.twilight.music.ui.library.plural
@@ -89,7 +92,7 @@ fun SettingsScreen() {
     val context = LocalContext.current
     val container = context.container
     val repo = container.settings
-    val settings by repo.settings.collectAsStateWithLifecycle(AppSettings())
+    val settings by container.currentSettings.collectAsStateWithLifecycle()
     val library by container.music.library.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
@@ -111,7 +114,9 @@ fun SettingsScreen() {
             Spacer(Modifier.height(12.dp))
             PalettePicker(
                 selected = if (settings.dynamicColor && supportsDynamicColor) null else settings.palette,
-                onSelect = { scope.launch { repo.setPalette(it.name) } },
+                recentColors = settings.recentColors,
+                onPalette = { scope.launch { repo.setPalette(it.name) } },
+                onColor = { scope.launch { repo.setCustomColor(it) } },
             )
             if (supportsDynamicColor) {
                 Spacer(Modifier.height(16.dp))
@@ -211,7 +216,7 @@ fun SettingsScreen() {
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.popIn().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Text(
             title,
             style = MaterialTheme.typography.labelLarge,
@@ -255,39 +260,84 @@ private fun ThemePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     }
 }
 
-/** A row of palette swatches: one circle per palette, in its main color. */
+/** The palettes as circles split into their two tones, then your own recent colors, then "+" to pick another. */
 @Composable
-private fun PalettePicker(selected: String?, onSelect: (TwilightPalette) -> Unit) {
-    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    val ring = MaterialTheme.colorScheme.primary
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(TwilightPalette.entries) { palette ->
-            val isSelected = palette.name == selected
-            val colors = palette.swatch(dark)
+private fun PalettePicker(
+    selected: String?,
+    recentColors: List<String>,
+    onPalette: (TwilightPalette) -> Unit,
+    onColor: (String) -> Unit,
+) {
+    var picking by remember { mutableStateOf(false) }
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TwilightPalette.entries.forEach { palette ->
+            val (main, partner) = remember(palette) { palette.tones() }
             val name = stringResource(palette.labelRes)
-            val description = stringResource(R.string.palette_desc, name)
-            Box(
-                Modifier
-                    .size(60.dp)
-                    .clip(CircleShape)
-                    .then(if (isSelected) Modifier.border(3.dp, ring, CircleShape) else Modifier)
-                    .clickable(onClickLabel = stringResource(R.string.palette_use, name)) { onSelect(palette) }
-                    .semantics {
-                        contentDescription = description
-                        this.selected = isSelected
-                    }
-                    .padding(if (isSelected) 7.dp else 3.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Canvas(Modifier.fillMaxSize()) { drawCircle(colors.first()) }
-                if (isSelected) {
-                    Box(
-                        Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(Icons.Rounded.Check, null, tint = ring, modifier = Modifier.size(16.dp))
+            Swatch(main, partner, palette.name == selected, stringResource(R.string.palette_desc, name), stringResource(R.string.palette_use, name)) {
+                onPalette(palette)
+            }
+        }
+        recentColors.forEach { code ->
+            key(code) {
+                val color = remember { parseColorCode(code) }
+                if (color != null) {
+                    Swatch(color, color, code == selected, stringResource(R.string.custom_color) + " " + code, stringResource(R.string.palette_use, code)) {
+                        onColor(code)
                     }
                 }
+            }
+        }
+        FilledTonalIconButton(onClick = { picking = true }, modifier = Modifier.padding(3.dp).size(SwatchSize - 6.dp)) {
+            Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.custom_color))
+        }
+    }
+    if (picking) {
+        ColorPickerSheet(
+            // Start from the color in use, so it can be fine-tuned.
+            initial = selected?.let(::parseColorCode) ?: MaterialTheme.colorScheme.primary,
+            onPick = { onColor(colorCode(it)) },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+private val SwatchSize = 56.dp
+
+@Composable
+private fun Swatch(main: Color, partner: Color, isSelected: Boolean, description: String, clickLabel: String, onClick: () -> Unit) {
+    // Keeps a pale circle visible on a background of nearly the same color (Dusk on its own beige).
+    val outline = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.16f)
+    val ring = MaterialTheme.colorScheme.primary
+    Box(
+        Modifier
+            .size(SwatchSize)
+            .clip(CircleShape)
+            .then(if (isSelected) Modifier.border(3.dp, ring, CircleShape) else Modifier)
+            .clickable(onClickLabel = clickLabel, onClick = onClick)
+            .semantics {
+                contentDescription = description
+                this.selected = isSelected
+            }
+            .padding(if (isSelected) 7.dp else 3.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            // Two halves, split on the diagonal.
+            drawCircle(partner)
+            if (main != partner) drawArc(main, startAngle = 135f, sweepAngle = 180f, useCenter = true)
+            val line = 1.dp.toPx()
+            drawCircle(outline, radius = (size.minDimension - line) / 2, style = Stroke(line))
+        }
+        if (isSelected) {
+            Box(
+                Modifier.size(24.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Check, null, tint = ring, modifier = Modifier.size(16.dp))
             }
         }
     }

@@ -4,7 +4,9 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -40,7 +42,7 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        session = MediaSession.Builder(this, player)
+        session = MediaSession.Builder(this, PlayOnSkip(player))
             .setSessionActivity(openApp)
             .setCallback(Callback())
             .build()
@@ -80,5 +82,24 @@ class PlaybackService : MediaSessionService() {
                     if (item.localConfiguration == null && uri != null) item.buildUpon().setUri(uri).build() else item
                 }.toMutableList(),
             )
+    }
+}
+
+/**
+ * Next and previous always start the music, even if it was paused. Done here rather than in the app's buttons
+ * so that it's the same everywhere: cover swipes, notification, lock screen, headset and car.
+ */
+private class PlayOnSkip(player: Player) : ForwardingPlayer(player) {
+    override fun seekToNext() = skip(hasNextMediaItem()) { super.seekToNext() }
+    override fun seekToNextMediaItem() = skip(hasNextMediaItem()) { super.seekToNextMediaItem() }
+    override fun seekToPrevious() = skip(mediaItemCount > 0) { super.seekToPrevious() }
+    override fun seekToPreviousMediaItem() = skip(hasPreviousMediaItem()) { super.seekToPreviousMediaItem() }
+
+    /** [possible] is false at the end of the queue: pressing next there shouldn't resume the current song. */
+    private inline fun skip(possible: Boolean, seek: () -> Unit) {
+        seek()
+        if (!possible) return
+        if (playbackState == Player.STATE_IDLE) prepare()
+        play()
     }
 }

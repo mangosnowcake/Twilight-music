@@ -1,6 +1,8 @@
 package com.twilight.music.ui.library
 
 import androidx.compose.foundation.background
+import com.twilight.music.ui.components.popIn
+import com.twilight.music.ui.components.PageEntranceHost
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.twilight.music.R
@@ -31,7 +33,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -56,35 +58,38 @@ fun listBottomPadding(extra: Dp = 16.dp): Dp = LocalBottomBarPadding.current + e
  * The soft gradient behind the main tabs: the theme's primary color washes down from the top,
  * fades into the plain background, and a hint of the tertiary color rises from the bottom.
  * A gentle glow of the secondary color sits behind the title. Follows the palette and light/dark.
+ *
+ * Drawn once behind all pages rather than by each tab, so it stays perfectly still while tabs switch.
+ * @param strength 0..1, read while drawing: it fades away on pages that aren't tabs.
  */
 @Composable
-fun TabPage(content: @Composable () -> Unit) {
+fun Modifier.tabBackground(strength: () -> Float): Modifier {
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
     val top = colors.primaryContainer.copy(alpha = if (dark) 0.42f else 0.65f)
     val glow = colors.secondaryContainer.copy(alpha = if (dark) 0.35f else 0.55f)
     val bottom = colors.tertiaryContainer.copy(alpha = if (dark) 0.28f else 0.45f)
-    Box(
-        Modifier
-            .fillMaxSize()
-            .drawBehind {
-                drawRect(
-                    Brush.verticalGradient(
-                        0f to top,
-                        0.45f to Color.Transparent,
-                        0.7f to Color.Transparent,
-                        1f to bottom,
-                    ),
-                )
-                drawRect(
-                    Brush.radialGradient(
-                        listOf(glow, Color.Transparent),
-                        center = Offset(size.width * 0.15f, size.height * 0.05f),
-                        radius = size.width * 0.9f,
-                    ),
-                )
-            },
-    ) { content() }
+    return drawWithCache {
+        val wash = Brush.verticalGradient(0f to top, 0.45f to Color.Transparent, 0.7f to Color.Transparent, 1f to bottom)
+        val light = Brush.radialGradient(
+            listOf(glow, Color.Transparent),
+            center = Offset(size.width * 0.15f, size.height * 0.05f),
+            radius = size.width * 0.9f,
+        )
+        onDrawBehind {
+            val alpha = strength()
+            if (alpha > 0f) {
+                drawRect(wash, alpha = alpha)
+                drawRect(light, alpha = alpha)
+            }
+        }
+    }
+}
+
+/** One of the main tabs. With [popIn], its pieces pop in one after another as it appears (used when switching tabs). */
+@Composable
+fun TabPage(popIn: Boolean = false, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize()) { PageEntranceHost(animate = popIn, content = content) }
 }
 
 /** Big bold page title used at the top of each tab. */
@@ -92,6 +97,7 @@ fun TabPage(content: @Composable () -> Unit) {
 fun LibraryHeader(title: String, subtitle: String?, onSearch: (() -> Unit)?, modifier: Modifier = Modifier) {
     Row(
         modifier
+            .popIn()
             .fillMaxWidth()
             .statusBarsPadding()
             .padding(start = 24.dp, end = 16.dp, top = 24.dp, bottom = 12.dp),
