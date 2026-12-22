@@ -39,6 +39,12 @@ try it, fork it or suggest changes.
 - Shuffle and repeat
 - Background playback with notification and lock screen controls
 
+**Home screen widgets**
+- 4×1: the mini player on your home screen
+- 4×2: the same with shuffle, repeat and previous, and the sleep timer: start it, watch it count down, turn it off
+- Frosted glass made from the current cover, in your chosen colors, following light and dark mode
+- Play continues your last queue, even when the app is closed
+
 **Sleep timer**
 - 15, 30 or 60 minutes, a custom length, or stop at the end of the song
 - Optional fade-out over the last 30 seconds
@@ -141,6 +147,7 @@ DataStore.
 | `ui/playlist/` | Playlists tab, playlist page, "Add to playlist" panel |
 | `ui/cover/` | The cover editor |
 | `ui/components/` | Shared pieces: frosted glass, song rows, menus, seek bar |
+| `widget/` | Home screen widgets and their frosted background |
 | `ui/theme/` | Colors, palettes, shapes and type |
 
 </details>

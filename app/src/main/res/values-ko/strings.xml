@@ -156,6 +156,13 @@
     <string name="language">언어</string>
     <string name="language_system">기기 기본값</string>
 
+    <string name="widget_bar_name">미니 플레이어</string>
+    <string name="widget_wide_name">플레이어와 수면 타이머</string>
+    <string name="widget_bar_desc">재생 중인 노래와 재생, 다음 버튼</string>
+    <string name="widget_wide_desc">모든 조작 버튼과 수면 타이머가 있는 미니 플레이어</string>
+    <string name="widget_nothing">재생 중인 노래 없음</string>
+    <string name="widget_pick">탭해서 노래 고르기</string>
+
     <plurals name="songs">
         <item quantity="other">노래 %d곡</item>
     </plurals>

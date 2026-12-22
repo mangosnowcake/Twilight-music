@@ -156,6 +156,13 @@
     <string name="language">言語</string>
     <string name="language_system">デバイスのデフォルト</string>
 
+    <string name="widget_bar_name">ミニプレーヤー</string>
+    <string name="widget_wide_name">プレーヤーとスリープタイマー</string>
+    <string name="widget_bar_desc">再生中の曲と、再生・次へボタン</string>
+    <string name="widget_wide_desc">すべての操作ボタンとスリープタイマー付きのミニプレーヤー</string>
+    <string name="widget_nothing">再生していません</string>
+    <string name="widget_pick">タップして曲を選択</string>
+
     <plurals name="songs">
         <item quantity="other">%d 曲</item>
     </plurals>

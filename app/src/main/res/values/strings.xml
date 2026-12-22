@@ -166,6 +166,13 @@
     <string name="language">Language</string>
     <string name="language_system">Device default</string>
 
+    <string name="widget_bar_name">Mini player</string>
+    <string name="widget_wide_name">Player with sleep timer</string>
+    <string name="widget_bar_desc">The song that\'s playing, with play and next</string>
+    <string name="widget_wide_desc">The mini player with all controls and the sleep timer</string>
+    <string name="widget_nothing">Nothing playing</string>
+    <string name="widget_pick">Tap to pick a song</string>
+
     <plurals name="songs">
         <item quantity="one">%d song</item>
         <item quantity="other">%d songs</item>

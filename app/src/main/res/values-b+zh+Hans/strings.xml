@@ -156,6 +156,13 @@
     <string name="language">语言</string>
     <string name="language_system">设备默认</string>
 
+    <string name="widget_bar_name">迷你播放器</string>
+    <string name="widget_wide_name">播放器与睡眠定时</string>
+    <string name="widget_bar_desc">正在播放的歌曲，附播放和下一首按钮</string>
+    <string name="widget_wide_desc">迷你播放器，附完整控制按钮和睡眠定时</string>
+    <string name="widget_nothing">当前没有播放</string>
+    <string name="widget_pick">点按选择歌曲</string>
+
     <plurals name="songs">
         <item quantity="other">%d 首歌曲</item>
     </plurals>

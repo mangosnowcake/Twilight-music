@@ -1,6 +1,8 @@
 package com.twilight.music
 
 import android.app.Application
+import com.twilight.music.playback.LastPlayed
+import com.twilight.music.widget.Widgets
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
@@ -44,6 +46,8 @@ class AppContainer(context: Context) {
     val likes = LikesRepository(context, appScope)
     val sleepTimer = SleepTimer(appScope, settings)
     val player = PlayerConnection(context, appScope)
+    val lastPlayed = LastPlayed(context, appScope)
+    val widgets = Widgets(context, this)
 }
 
 class TwilightApp : Application(), SingletonImageLoader.Factory {
@@ -53,6 +57,7 @@ class TwilightApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.widgets.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

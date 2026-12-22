@@ -1,6 +1,9 @@
 package com.twilight.music.playback
 
 import android.app.PendingIntent
+import com.google.common.util.concurrent.SettableFuture
+import com.twilight.music.AppContainer
+import kotlinx.coroutines.launch
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -44,10 +47,11 @@ class PlaybackService : MediaSessionService() {
 
         session = MediaSession.Builder(this, PlayOnSkip(player))
             .setSessionActivity(openApp)
-            .setCallback(Callback())
+            .setCallback(Callback(container))
             .build()
 
         container.sleepTimer.attach(player)
+        container.lastPlayed.attach(player)
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -61,6 +65,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onDestroy() {
         container.sleepTimer.detach()
+        container.lastPlayed.detach()
         session?.run {
             player.release()
             release()
@@ -69,8 +74,22 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    /** Media items arrive from the controller without their file URI; restore it here. */
-    private class Callback : MediaSession.Callback {
+    private class Callback(private val container: AppContainer) : MediaSession.Callback {
+        /** Play was pressed with nothing loaded (a widget or headset while the app was closed): carry on with the last queue. */
+        override fun onPlaybackResumption(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            isForPlayback: Boolean,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            val result = SettableFuture.create<MediaSession.MediaItemsWithStartPosition>()
+            container.appScope.launch {
+                val queue = container.lastPlayed.resume(mediaSession.player)
+                if (queue != null) result.set(queue) else result.setException(UnsupportedOperationException("Nothing to resume"))
+            }
+            return result
+        }
+
+        /** Media items arrive from the controller without their file URI; restore it here. */
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,

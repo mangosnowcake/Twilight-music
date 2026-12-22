@@ -6,7 +6,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -118,21 +117,7 @@ class PlayerConnection(
             is File -> art.toUri()
             else -> null
         }
-        return MediaItem.Builder()
-            .setMediaId(id.toString())
-            .setUri(uri)
-            .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(uri).build())
-            .setMediaMetadata(
-                MediaMetadata.Builder()
-                    .setTitle(title)
-                    .setArtist(artist)
-                    .setAlbumTitle(album)
-                    .setArtworkUri(artworkUri)
-                    .setIsPlayable(true)
-                    .setIsBrowsable(false)
-                    .build(),
-            )
-            .build()
+        return PlayedSong(id, uri, title, artist, album, albumId, artworkUri).toMediaItem()
     }
 
     // ---- Commands ----
@@ -158,8 +143,8 @@ class PlayerConnection(
     }
 
     fun togglePlayPause() = withController { c -> if (c.isPlaying) c.pause() else { if (c.playbackState == Player.STATE_IDLE) c.prepare(); c.play() } }
-    fun next() = withController { it.seekToNext() }
-    fun previous() = withController { it.seekToPrevious() }
+    fun next() = withController { if (it.mediaItemCount == 0) it.play() else it.seekToNext() }
+    fun previous() = withController { if (it.mediaItemCount == 0) it.play() else it.seekToPrevious() }
 
     /** Straight to the next / previous song (unlike [previous], never just restarts the current one). */
     fun skipToNextSong() = withController { if (it.hasNextMediaItem()) it.seekToNextMediaItem() }

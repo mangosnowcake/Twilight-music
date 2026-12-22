@@ -1,6 +1,7 @@
 package com.twilight.music
 
 import android.Manifest
+import kotlinx.coroutines.launch
 import android.content.Context
 import com.twilight.music.data.AppLanguage
 import androidx.compose.ui.res.stringResource
@@ -64,6 +65,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         container.music.refreshIfLanguageChanged()
         val container = container
+        // The widgets' texts follow the app's language, which may just have changed.
+        container.appScope.launch { container.widgets.update() }
         setContent {
             val settings by container.currentSettings.collectAsStateWithLifecycle()
             TwilightTheme(settings) {
