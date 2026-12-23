@@ -1,80 +1,93 @@
 package com.twilight.music.ui.player
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.AnimationVector1D
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.scaleIn
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.foundation.Canvas
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import androidx.compose.ui.res.stringResource
-import com.twilight.music.R
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Forward10
-import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.FastRewind
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
+import com.twilight.music.R
 import kotlinx.coroutines.delay
 
 private const val STEP_MS = 10_000L
+
+/** The dot the pill grows from, and how far its center is from the cover's edge. */
+private val DotSize = 7.dp
+private val DotFromEdge = 18.dp
 
 /** One double-tap burst: which side, and how many seconds in total so far. */
 private data class SeekHint(val forward: Boolean, val seconds: Int, val tap: Int)
 
 /**
  * Double-tap the left half to go back 10 s, the right half to go forward 10 s.
- * Quick repeated double-taps on the same side add up, and a bubble shows the total over a ripple that
- * spreads from that edge of the cover.
+ * Quick repeated double-taps on the same side add up, and a small pill shows the total.
  */
 @Composable
 fun BoxScope.DoubleTapSeek(enabled: Boolean, onSeek: (deltaMs: Long) -> Unit) {
     var hint by remember { mutableStateOf<SeekHint?>(null) }
     val seek by rememberUpdatedState(onSeek)
-    val scope = rememberCoroutineScope()
-    val motion = MaterialTheme.motionScheme
-    val ripples = remember(motion) { SeekRipples(scope, motion.defaultSpatialSpec(), motion.slowEffectsSpec()) }
 
-    // Hide the bubble shortly after the last double-tap.
+    // Hide the pill shortly after the last double-tap.
     LaunchedEffect(hint?.tap) {
         if (hint != null) {
             delay(800)
             hint = null
-            ripples.release()
         }
     }
 
@@ -87,7 +100,6 @@ fun BoxScope.DoubleTapSeek(enabled: Boolean, onSeek: (deltaMs: Long) -> Unit) {
                         detectTapGestures(onDoubleTap = { offset ->
                             val forward = offset.x > size.width / 2f
                             seek(if (forward) STEP_MS else -STEP_MS)
-                            ripples.tap(forward)
                             val previous = hint
                             hint = if (previous != null && previous.forward == forward) {
                                 previous.copy(seconds = previous.seconds + 10, tap = previous.tap + 1)
@@ -102,120 +114,125 @@ fun BoxScope.DoubleTapSeek(enabled: Boolean, onSeek: (deltaMs: Long) -> Unit) {
             ),
     )
 
-    Canvas(Modifier.matchParentSize()) { with(ripples) { draw() } }
-
     val current = hint
-    SeekBubble(visible = current != null && !current.forward, forward = false, seconds = current?.seconds ?: 10)
-    SeekBubble(visible = current != null && current.forward, forward = true, seconds = current?.seconds ?: 10)
-}
-
-@Composable
-private fun BoxScope.SeekBubble(visible: Boolean, forward: Boolean, seconds: Int) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(120)) + scaleIn(MaterialTheme.motionScheme.fastSpatialSpec(), initialScale = 0.6f),
-        exit = fadeOut(tween(200)),
-        modifier = Modifier
-            .align(if (forward) Alignment.CenterEnd else Alignment.CenterStart)
-            .fillMaxWidth(0.5f)
-            .fillMaxHeight(),
-    ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                val icon = if (forward) Icons.Rounded.Forward10 else Icons.Rounded.Replay10
-                Box {
-                    // A soft shadow keeps the white icon readable on pale covers.
-                    Icon(icon, null, tint = Color.Black.copy(alpha = 0.55f), modifier = Modifier.size(40.dp).blur(5.dp, BlurredEdgeTreatment.Unbounded))
-                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(40.dp))
-                }
-                AnimatedContent(targetState = seconds, label = "seconds") { s ->
-                    Text(
-                        stringResource(if (forward) R.string.seek_forward else R.string.seek_back, s),
-                        style = MaterialTheme.typography.titleMedium.copy(shadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = 14f)),
-                        color = Color.White,
-                    )
-                }
-            }
-        }
-    }
+    SeekPill(current?.takeIf { !it.forward }, forward = false)
+    SeekPill(current?.takeIf { it.forward }, forward = true)
 }
 
 /**
- * The ripple behind the seek bubble, in Material's style: a flat, faint white curve sweeps in from the
- * cover's edge, on the side you're seeking towards, and every double-tap sends another ripple
- * through it. Read only while drawing, and nothing is drawn or animated once it's over.
+ * The pill on one side: starts as a tiny dot by the cover's edge that moves in while growing into a pill, gets a
+ * little push from every further double-tap while its number rolls up, and goes back the same way when you stop.
+ * [hint] is null while there's nothing to show.
  */
-@Stable
-private class SeekRipples(
-    private val scope: CoroutineScope,
-    private val grow: FiniteAnimationSpec<Float>,
-    private val fade: FiniteAnimationSpec<Float>,
-) {
-    /** The white curve of one burst of taps. */
-    private class Surface(val forward: Boolean) {
-        val size = Animatable(0f)
-        val gone = Animatable(0f)
-        var leaving = false
-        val waves = mutableStateListOf<Animatable<Float, AnimationVector1D>>()
+@Composable
+private fun BoxScope.SeekPill(hint: SeekHint?, forward: Boolean) {
+    // Keep showing the last total while the pill leaves, instead of jumping back to 10.
+    val last = remember { arrayOf(SeekHint(forward, 10, 0)) }
+    if (hint != null) last[0] = hint
+    val shown = last[0]
+
+    val push = remember { Animatable(0f) }
+    LaunchedEffect(shown.tap) {
+        if (shown.seconds > 10) push.animateTo(0f, spring(dampingRatio = 0.4f, stiffness = 500f), initialVelocity = 14f)
     }
 
-    private val surfaces = mutableStateListOf<Surface>()
-
-    fun tap(forward: Boolean) {
-        val surface = surfaces.firstOrNull { it.forward == forward && !it.leaving } ?: run {
-            release() // the other side's, if you switched direction
-            Surface(forward).also {
-                surfaces += it
-                scope.launch { it.size.animateTo(1f, grow) }
-            }
-        }
-        val wave = Animatable(0f)
-        surface.waves += wave
-        scope.launch {
-            try {
-                wave.animateTo(1f, tween(WAVE_MS, easing = LinearOutSlowInEasing))
-            } finally {
-                surface.waves -= wave
-            }
+    // First the dot, on its own just long enough to be seen, then everything else at once: height, width, place.
+    val dot = remember { Animatable(0f) }
+    val grow = remember { Animatable(0f) }
+    val visible = hint != null
+    LaunchedEffect(visible) {
+        if (visible) {
+            dot.animateTo(1f, tween(90, easing = LinearOutSlowInEasing))
+            grow.animateTo(1f, spring(dampingRatio = 0.62f, stiffness = 260f))
+        } else {
+            grow.animateTo(0f, tween(230, easing = FastOutSlowInEasing))
+            dot.animateTo(0f, tween(90, easing = FastOutLinearInEasing))
         }
     }
+    val present by remember { derivedStateOf { dot.value > 0f } }
+    if (!visible && !present) return
 
-    fun release() {
-        surfaces.filter { !it.leaving }.forEach { surface ->
-            surface.leaving = true
-            scope.launch {
-                try {
-                    surface.gone.animateTo(1f, fade)
-                } finally {
-                    surfaces -= surface
+    val colors = MaterialTheme.colorScheme
+    val pillColor = colors.primaryContainer
+    val shape = remember { Path() }
+    val towards = if (forward) 1 else -1
+    BoxWithConstraints(
+        Modifier
+            .align(if (forward) Alignment.CenterEnd else Alignment.CenterStart)
+            .fillMaxWidth(0.5f),
+        contentAlignment = Alignment.Center,
+    ) {
+        // From the middle of this half of the cover, where the pill ends up, to where the dot starts.
+        val toEdge = (maxWidth / 2 - DotFromEdge) * towards
+        val label = stringResource(if (forward) R.string.seek_forward else R.string.seek_back, shown.seconds)
+        Row(
+            Modifier
+                .graphicsLayer {
+                    scaleX = 1f + push.value * 0.35f
+                    scaleY = scaleX
                 }
+                .height(40.dp)
+                .drawWithContent {
+                    val g = grow.value.coerceAtLeast(0f)
+                    val dotSize = DotSize.toPx() * dot.value
+                    val tall = lerp(dotSize, size.height, g)
+                    val wide = lerp(dotSize, size.width, g)
+                    translate(left = toEdge.toPx() * (1f - g)) {
+                        shape.rewind()
+                        shape.addRoundRect(RoundRect(Rect(center - Offset(wide / 2, tall / 2), Size(wide, tall)), CornerRadius(tall / 2)))
+                        drawPath(shape, pillColor)
+                        // The number grows along with the pill, and never sticks out of it.
+                        clipPath(shape) { scale(g.coerceAtMost(1f)) { this@drawWithContent.drawContent() } }
+                    }
+                }
+                .padding(horizontal = 14.dp)
+                .clearAndSetSemantics { contentDescription = label },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val icon = @Composable {
+                Icon(
+                    if (forward) Icons.Rounded.FastForward else Icons.Rounded.FastRewind,
+                    contentDescription = null,
+                    tint = colors.onPrimaryContainer,
+                    // The arrows lean further than the pill, towards where you're going.
+                    modifier = Modifier.size(20.dp).graphicsLayer { translationX = push.value * 14.dp.toPx() * towards },
+                )
+            }
+            if (!forward) {
+                icon()
+                Spacer(Modifier.width(6.dp))
+            }
+            RollingNumber(label, shown.seconds, MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"), colors.onPrimaryContainer)
+            if (forward) {
+                Spacer(Modifier.width(6.dp))
+                icon()
             }
         }
     }
+}
 
-    fun DrawScope.draw() {
-        surfaces.forEach { surface ->
-            // Centered well outside the cover, so only a gentle curve sweeps in from the side.
-            val outside = size.width * OUTSIDE
-            val center = Offset(if (surface.forward) size.width + outside else -outside, size.height / 2)
-            val gone = surface.gone.value.coerceIn(0f, 1f)
-            // How far it reaches in: just short of the middle when open, a little more while fading away.
-            val reach = size.width * (0.46f * surface.size.value + 0.08f * gone)
-            if (reach <= 0f) return@forEach
-            drawCircle(Color.White, outside + reach, center, alpha = SURFACE_ALPHA * (1f - gone))
-            surface.waves.forEach { wave ->
-                val p = wave.value
-                drawCircle(Color.White, outside + reach * p, center, alpha = WAVE_ALPHA * (1f - p) * (1f - gone))
+/** [label] with the [number] in it, whose digits roll like a counter: only the ones that change move. */
+@Composable
+private fun RollingNumber(label: String, number: Int, style: TextStyle, color: Color) {
+    val digits = number.toString()
+    Text(label.substringBefore(digits), style = style, color = color, maxLines = 1)
+    // Counted from the right, so 90 becoming 100 rolls the 9 into a 0 and adds a 1 in front.
+    for (place in maxOf(3, digits.length) - 1 downTo 0) {
+        key(place) {
+            val digit = digits.getOrNull(digits.length - 1 - place)
+            AnimatedContent(
+                targetState = digit,
+                transitionSpec = {
+                    val up = spring<IntOffset>(dampingRatio = 0.65f, stiffness = 600f)
+                    (slideInVertically(up) { it } + fadeIn(tween(120)))
+                        .togetherWith(slideOutVertically(tween(160)) { -it } + fadeOut(tween(120)))
+                        .using(SizeTransform(clip = false))
+                },
+                label = "digit",
+            ) { shown ->
+                if (shown != null) Text(shown.toString(), style = style, color = color, maxLines = 1)
             }
         }
     }
-
-    private companion object {
-        const val WAVE_MS = 600
-        /** How far outside the cover the ripple is centered, in cover widths. Further out = flatter curve. */
-        const val OUTSIDE = 0.7f
-        // Faint on purpose: a hint over the cover, the same in every theme.
-        const val SURFACE_ALPHA = 0.2f
-        const val WAVE_ALPHA = 0.18f
-    }
+    Text(label.substringAfter(digits), style = style, color = color, maxLines = 1)
 }
