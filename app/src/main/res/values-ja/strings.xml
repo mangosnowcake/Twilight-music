@@ -163,6 +163,38 @@
     <string name="widget_nothing">再生していません</string>
     <string name="widget_pick">タップして曲を選択</string>
 
+    <string name="backup">バックアップ</string>
+    <string name="backup_export">書き出す</string>
+    <string name="backup_import">読み込む</string>
+    <string name="backup_what">書き出す内容</string>
+    <string name="backup_settings">設定とカバー</string>
+    <string name="backup_settings_desc">設定、カバー画像、プレイリスト、お気に入りの曲</string>
+    <string name="backup_all">設定、カバー、音楽</string>
+    <string name="backup_all_desc">上記に加えて、ライブラリの音楽ファイルすべて（%1$s、%2$s）</string>
+    <string name="backup_warn_title">音楽ファイルも含めますか？</string>
+    <string name="backup_warn_body">これらの音楽ファイルがすでに入っているスマートフォンでこのバックアップを読み込むと、同じファイルが 2 つになることがあります。</string>
+    <string name="backup_continue">続ける</string>
+    <string name="backup_confirm_title">このバックアップを読み込みますか？</string>
+    <string name="backup_made_on">作成日：%1$s</string>
+    <string name="backup_confirm_body">設定は置き換えられます。プレイリスト、お気に入りの曲、カバーは今あるものに追加されます。設定済みのカバーは置き換わることがあります。</string>
+    <string name="backup_confirm_music">音楽も含まれています（%1$s、%2$s）。このスマートフォンにあるファイルとまったく同じものは飛ばしますが、同じ曲が 2 つになることがあります。</string>
+    <string name="exporting">書き出し中…</string>
+    <string name="importing">読み込み中…</string>
+    <string name="backup_exported">書き出しが完了しました</string>
+    <string name="backup_exported_body">バックアップを保存しました。</string>
+    <string name="backup_unreadable">読み取れず、含められなかった曲：%1$d</string>
+    <string name="backup_imported">読み込みが完了しました</string>
+    <string name="backup_imported_body">設定、カバー、プレイリスト、お気に入りの曲を復元しました。</string>
+    <string name="backup_songs_added">追加した曲：%1$d</string>
+    <string name="backup_songs_skipped">すでにあるため飛ばした曲：%1$d</string>
+    <string name="backup_songs_missing">プレイリストやお気に入りにあるのに、このスマートフォンにない曲：%1$d。曲を入れてからもう一度バックアップを読み込むと追加されます。</string>
+    <string name="backup_export_failed">書き出せませんでした</string>
+    <string name="backup_import_failed">読み込めませんでした</string>
+    <string name="backup_error_not">このファイルは Twilight のバックアップではありません。</string>
+    <string name="backup_error_new">このバックアップは新しいバージョンの Twilight で作成されました。アプリを更新してもう一度お試しください。</string>
+    <string name="backup_error_space">空き容量が足りません。</string>
+    <string name="backup_error_other">ファイルを読み書きできませんでした。もう一度試すか、別の場所を選んでください。</string>
+
     <plurals name="songs">
         <item quantity="other">%d 曲</item>
     </plurals>

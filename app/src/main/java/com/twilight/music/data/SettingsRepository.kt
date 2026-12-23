@@ -65,6 +65,20 @@ class SettingsRepository(context: Context) {
         )
     }
 
+    /** Puts all settings in place at once, e.g. from a backup. */
+    suspend fun replaceAll(s: AppSettings) = store.edit {
+        it[Keys.theme] = s.themeMode.name
+        it[Keys.dynamic] = s.dynamicColor
+        it[Keys.customSleep] = s.customSleepMinutes.coerceIn(1, 600)
+        it[Keys.fadeOut] = s.sleepFadeOut
+        it[Keys.songSort] = s.songSort.name
+        it[Keys.excludedFolders] = s.excludedFolders
+        it[Keys.palette] = s.palette
+        it[Keys.recentColors] = s.recentColors.take(MAX_RECENT_COLORS).joinToString(",")
+        it[Keys.albumsTab] = s.showAlbumsTab
+        it[Keys.artistsTab] = s.showArtistsTab
+    }
+
     suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[Keys.theme] = mode.name }
     suspend fun setDynamicColor(enabled: Boolean) = store.edit { it[Keys.dynamic] = enabled }
     suspend fun setCustomSleepMinutes(minutes: Int) = store.edit { it[Keys.customSleep] = minutes.coerceIn(1, 600) }

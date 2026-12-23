@@ -163,6 +163,38 @@
     <string name="widget_nothing">目前沒有播放</string>
     <string name="widget_pick">輕觸以選擇歌曲</string>
 
+    <string name="backup">備份</string>
+    <string name="backup_export">匯出</string>
+    <string name="backup_import">匯入</string>
+    <string name="backup_what">選擇匯出內容</string>
+    <string name="backup_settings">設定與封面</string>
+    <string name="backup_settings_desc">設定、封面、播放清單和喜歡的歌曲</string>
+    <string name="backup_all">設定、封面與音樂</string>
+    <string name="backup_all_desc">以上內容，加上音樂庫中的所有音樂檔案（%1$s，%2$s）</string>
+    <string name="backup_warn_title">要包含音樂檔案嗎？</string>
+    <string name="backup_warn_body">如果在已經有這些音樂檔案的手機上匯入這個備份，同一個檔案可能會出現兩份。</string>
+    <string name="backup_continue">繼續</string>
+    <string name="backup_confirm_title">要匯入這個備份嗎？</string>
+    <string name="backup_made_on">建立日期：%1$s</string>
+    <string name="backup_confirm_body">設定會被取代。播放清單、喜歡的歌曲和封面會加到現有的內容中；已設定的封面可能會被取代。</string>
+    <string name="backup_confirm_music">其中也包含音樂（%1$s，%2$s）。與手機上完全相同的檔案會略過，但有些歌曲仍可能出現兩份。</string>
+    <string name="exporting">正在匯出…</string>
+    <string name="importing">正在匯入…</string>
+    <string name="backup_exported">匯出完成</string>
+    <string name="backup_exported_body">備份已儲存。</string>
+    <string name="backup_unreadable">無法讀取而未包含的歌曲：%1$d</string>
+    <string name="backup_imported">匯入完成</string>
+    <string name="backup_imported_body">設定、封面、播放清單和喜歡的歌曲都已還原。</string>
+    <string name="backup_songs_added">新增的歌曲：%1$d</string>
+    <string name="backup_songs_skipped">手機上已有而略過：%1$d</string>
+    <string name="backup_songs_missing">播放清單或喜歡的歌曲中，不在這支手機上的有：%1$d。把歌曲複製過來後再匯入一次備份即可補上。</string>
+    <string name="backup_export_failed">匯出失敗</string>
+    <string name="backup_import_failed">匯入失敗</string>
+    <string name="backup_error_not">這個檔案不是 Twilight 的備份。</string>
+    <string name="backup_error_new">這個備份是由較新版本的 Twilight 建立的。請更新應用程式後再試一次。</string>
+    <string name="backup_error_space">可用空間不足。</string>
+    <string name="backup_error_other">無法讀取或寫入檔案。請再試一次，或選擇其他位置。</string>
+
     <plurals name="songs">
         <item quantity="other">%d 首歌曲</item>
     </plurals>

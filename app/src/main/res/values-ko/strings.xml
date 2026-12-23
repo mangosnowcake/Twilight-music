@@ -163,6 +163,38 @@
     <string name="widget_nothing">재생 중인 노래 없음</string>
     <string name="widget_pick">탭해서 노래 고르기</string>
 
+    <string name="backup">백업</string>
+    <string name="backup_export">내보내기</string>
+    <string name="backup_import">가져오기</string>
+    <string name="backup_what">내보낼 항목</string>
+    <string name="backup_settings">설정 및 커버</string>
+    <string name="backup_settings_desc">설정, 커버 이미지, 플레이리스트, 좋아요 표시한 노래</string>
+    <string name="backup_all">설정, 커버 및 음악</string>
+    <string name="backup_all_desc">위 항목과 라이브러리의 모든 음악 파일 (%1$s, %2$s)</string>
+    <string name="backup_warn_title">음악 파일을 포함할까요?</string>
+    <string name="backup_warn_body">이미 이 음악 파일이 있는 휴대전화에서 이 백업을 가져오면 같은 파일이 두 개가 될 수 있습니다.</string>
+    <string name="backup_continue">계속</string>
+    <string name="backup_confirm_title">이 백업을 가져올까요?</string>
+    <string name="backup_made_on">만든 날짜: %1$s</string>
+    <string name="backup_confirm_body">설정은 바뀝니다. 플레이리스트, 좋아요 표시한 노래, 커버는 지금 있는 항목에 추가되며, 이미 설정한 커버는 바뀔 수 있습니다.</string>
+    <string name="backup_confirm_music">음악도 들어 있습니다 (%1$s, %2$s). 이 휴대전화에 있는 것과 똑같은 파일은 건너뛰지만, 일부 노래는 두 개가 될 수 있습니다.</string>
+    <string name="exporting">내보내는 중…</string>
+    <string name="importing">가져오는 중…</string>
+    <string name="backup_exported">내보내기 완료</string>
+    <string name="backup_exported_body">백업을 저장했습니다.</string>
+    <string name="backup_unreadable">읽을 수 없어 제외된 노래: %1$d</string>
+    <string name="backup_imported">가져오기 완료</string>
+    <string name="backup_imported_body">설정, 커버, 플레이리스트, 좋아요 표시한 노래를 복원했습니다.</string>
+    <string name="backup_songs_added">추가한 노래: %1$d</string>
+    <string name="backup_songs_skipped">이미 있어서 건너뛴 노래: %1$d</string>
+    <string name="backup_songs_missing">플레이리스트나 좋아요에 있지만 이 휴대전화에 없는 노래: %1$d. 노래를 옮긴 뒤 백업을 다시 가져오면 채워집니다.</string>
+    <string name="backup_export_failed">내보내지 못했습니다</string>
+    <string name="backup_import_failed">가져오지 못했습니다</string>
+    <string name="backup_error_not">이 파일은 Twilight 백업이 아닙니다.</string>
+    <string name="backup_error_new">더 최신 버전의 Twilight에서 만든 백업입니다. 앱을 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="backup_error_space">저장 공간이 부족합니다.</string>
+    <string name="backup_error_other">파일을 읽거나 쓸 수 없습니다. 다시 시도하거나 다른 위치를 선택하세요.</string>
+
     <plurals name="songs">
         <item quantity="other">노래 %d곡</item>
     </plurals>

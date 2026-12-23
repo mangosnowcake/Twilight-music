@@ -51,6 +51,31 @@ class PlaylistRepository(context: Context, scope: CoroutineScope) {
         return newId
     }
 
+    /**
+     * Adds playlists from a backup and returns their ids here, in the same order. One that's already here
+     * (known by the moment it was created) only gets the songs it doesn't have yet; without songs of its own,
+     * it goes back to the backup's order.
+     */
+    suspend fun restore(backup: List<Playlist>): List<Long> {
+        val ids = ArrayList<Long>()
+        update { list ->
+            val result = list.toMutableList()
+            for (saved in backup) {
+                val index = result.indexOfFirst { it.createdAt == saved.createdAt && saved.createdAt != 0L }
+                if (index >= 0) {
+                    result[index] = result[index].let { it.copy(songIds = mergeSongs(it.songIds, saved.songIds)) }
+                    ids += result[index].id
+                } else {
+                    val id = (result.maxOfOrNull { it.id } ?: 0L) + 1
+                    result += saved.copy(id = id)
+                    ids += id
+                }
+            }
+            result
+        }
+        return ids
+    }
+
     suspend fun rename(id: Long, name: String) = edit(id) { it.copy(name = name.trim().ifEmpty { it.name }) }
 
     suspend fun delete(id: Long) = update { list -> list.filterNot { it.id == id } }

@@ -203,6 +203,9 @@ fun SettingsScreen() {
         }
         if (showFolders) MusicFoldersSheet(onDismiss = { showFolders = false })
 
+        // ---- Backup ----
+        Section(stringResource(R.string.backup)) { BackupSection() }
+
         // The installed version, e.g. "Twilight 1.1".
         val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
         Text(

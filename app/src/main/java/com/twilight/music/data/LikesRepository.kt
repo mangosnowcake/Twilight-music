@@ -25,6 +25,14 @@ class LikesRepository(context: Context, private val scope: CoroutineScope) {
 
     fun isLiked(songId: Long): Boolean = songId in liked.value
 
+    /** Likes the songs of a backup too. */
+    suspend fun addAll(songIds: List<Long>) {
+        store.edit { p ->
+            val current = p[key].orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+            p[key] = mergeSongs(current, songIds).joinToString(",")
+        }
+    }
+
     fun toggle(songId: Long) {
         scope.launch {
             store.edit { p ->

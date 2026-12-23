@@ -11,6 +11,7 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.request.crossfade
+import com.twilight.music.data.Backup
 import com.twilight.music.data.CoverRepository
 import com.twilight.music.data.EmbeddedArtFetcher
 import com.twilight.music.data.EmbeddedArtKeyer
@@ -48,6 +49,7 @@ class AppContainer(context: Context) {
     val player = PlayerConnection(context, appScope)
     val lastPlayed = LastPlayed(context, appScope)
     val widgets = Widgets(context, this)
+    val backup = Backup(context, this)
 }
 
 class TwilightApp : Application(), SingletonImageLoader.Factory {

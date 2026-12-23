@@ -54,6 +54,14 @@ class CoverRepository(context: Context) {
         _covers.value = _covers.value + (target.key to file)
     }
 
+    /** Uses an existing picture, e.g. from a backup, as [target]'s cover. */
+    suspend fun import(target: CoverTarget, picture: File) = withContext(Dispatchers.IO) {
+        val file = File(dir, "${target.key}-${System.currentTimeMillis()}.jpg")
+        picture.copyTo(file, overwrite = true)
+        deleteFiles(target, except = file)
+        _covers.value = _covers.value + (target.key to file)
+    }
+
     suspend fun remove(target: CoverTarget) = withContext(Dispatchers.IO) {
         deleteFiles(target, except = null)
         _covers.value = _covers.value - target.key

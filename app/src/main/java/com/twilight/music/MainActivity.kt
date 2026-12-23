@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twilight.music.ui.TwilightRoot
+import com.twilight.music.ui.settings.BackupDialogs
 import com.twilight.music.ui.theme.TwilightTheme
 
 class MainActivity : ComponentActivity() {
@@ -76,6 +77,7 @@ class MainActivity : ComponentActivity() {
                         container.player.connect()
                     }
                     TwilightRoot()
+                    BackupDialogs()
                 }
             }
         }

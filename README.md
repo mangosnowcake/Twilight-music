@@ -58,6 +58,10 @@ try it, fork it or suggest changes.
 - English, Japanese, Traditional Chinese, Simplified Chinese and Korean: follows your phone's language, or pick one in Settings
 - Playlists with their own covers, reordering and editing
 
+**Backup**
+- Export your settings, cover art, playlists and liked songs to one file, with or without your music files
+- Import it on this or another phone: songs are matched by their file or tags, and exact copies aren't added twice
+
 ## Install
 
 Download the latest APK from the [Releases](../../releases) page and open it on your phone. Android
@@ -141,6 +145,7 @@ DataStore.
 | `MainActivity.kt` | The single screen host and the "allow access" screen |
 | `data/` | Reading your music (MediaStore), covers, playlists, likes, settings |
 | `playback/` | Background playback service, player connection, sleep timer |
+| `data/Backup.kt`, `BackupService.kt` | Exporting and importing backups |
 | `ui/TwilightRoot.kt` | Navigation, bottom bar, mini player |
 | `ui/library/` | Songs, Albums, Artists, detail pages, search |
 | `ui/player/` | Now Playing, queue, sleep timer panel |
