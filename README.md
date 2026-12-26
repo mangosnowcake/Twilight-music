@@ -21,6 +21,25 @@ try it, fork it or suggest changes.
 - **No login.** No account, no ads and no streaming. The app doesn't request internet access, so
   nothing leaves your phone.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/now-playing.webp" width="250" alt="Now Playing screen: a large cover over its own blurred copy, with a wavy seek bar and playback buttons"><br>Now Playing</td>
+    <td align="center" width="33%"><img src="docs/screenshots/songs.webp" width="250" alt="Songs tab: liked songs at the top, the song list below, and the mini player above the tab bar"><br>Songs</td>
+    <td align="center" width="33%"><img src="docs/screenshots/albums.webp" width="250" alt="Albums tab: a grid of album covers"><br>Albums</td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/queue.webp" width="250" alt="Queue: the upcoming songs, with buttons to remove them and handles to reorder them"><br>Queue</td>
+    <td align="center" width="33%"><img src="docs/screenshots/settings.webp" width="250" alt="Settings: light and dark theme, color palettes and language"><br>Settings</td>
+    <td align="center" width="33%"><img src="docs/screenshots/now-playing-dark.webp" width="250" alt="Now Playing screen in the dark theme"><br>Dark theme</td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/widgets.webp" width="400" alt="The 4×2 and 4×1 home screen widgets, each with a blurred cover as the background"><br>Home screen widgets</p>
+
+The songs, artists and covers shown are made up for these screenshots.
+
 ## Features
 
 **Library**
