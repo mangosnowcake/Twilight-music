@@ -3,6 +3,7 @@
     <string name="tab_songs">歌曲</string>
     <string name="tab_albums">专辑</string>
     <string name="tab_artists">艺人</string>
+    <string name="tab_folders">文件夹</string>
     <string name="tab_playlists">歌单</string>
     <string name="tab_settings">设置</string>
     <string name="your_library">你的音乐库</string>
@@ -146,6 +147,7 @@
     <string name="colors_from_wallpaper">使用壁纸颜色</string>
     <string name="fade_out">淡出</string>
     <string name="tabs">标签页</string>
+    <string name="tabs_full">最多显示 5 个标签页。要添加其他标签页，请先关闭一个。</string>
     <string name="library">音乐库</string>
     <string name="rescan">重新扫描音乐</string>
     <string name="scanning">正在扫描…</string>

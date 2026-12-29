@@ -43,7 +43,7 @@ The songs, artists and covers shown are made up for these screenshots.
 ## Features
 
 **Library**
-- Songs, Albums, Artists and Playlists, read from your music files' tags (title, artist, album,
+- Songs, Albums, Artists, Folders and Playlists, read from your music files' tags (title, artist, album,
   track number, year and embedded cover art)
 - Search
 - Sort songs by title, artist, album, recently added or duration
@@ -73,7 +73,7 @@ The songs, artists and covers shown are made up for these screenshots.
   colors
 - A color picker to theme the app from any single color, with your recent colors saved
 - Light and dark themes
-- Show or hide the Albums and Artists tabs
+- Choose up to two of the Albums, Artists and Folders tabs to show
 - English, Japanese, Traditional Chinese, Simplified Chinese and Korean: follows your phone's language, or pick one in Settings
 - Playlists with their own covers, reordering and editing
 
@@ -166,7 +166,7 @@ DataStore.
 | `playback/` | Background playback service, player connection, sleep timer |
 | `data/Backup.kt`, `BackupService.kt` | Exporting and importing backups |
 | `ui/TwilightRoot.kt` | Navigation, bottom bar, mini player |
-| `ui/library/` | Songs, Albums, Artists, detail pages, search |
+| `ui/library/` | Songs, Albums, Artists, Folders, detail pages, search |
 | `ui/player/` | Now Playing, queue, sleep timer panel |
 | `ui/playlist/` | Playlists tab, playlist page, "Add to playlist" panel |
 | `ui/cover/` | The cover editor |

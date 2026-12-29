@@ -24,10 +24,20 @@ data class AppSettings(
     val palette: String = "Dusk",
     /** Codes of the single colors picked lately, newest first. */
     val recentColors: List<String> = emptyList(),
-    /** Whether the Albums and Artists tabs show in the bottom bar. */
+    /** Whether the Albums, Artists and Folders tabs show in the bottom bar: at most [MAX_OPTIONAL_TABS] of them. */
     val showAlbumsTab: Boolean = true,
     val showArtistsTab: Boolean = true,
-)
+    val showFoldersTab: Boolean = false,
+) {
+    /** No room in the bottom bar for another tab until one is turned off. */
+    val tabsFull: Boolean get() = listOf(showAlbumsTab, showArtistsTab, showFoldersTab).count { it } >= MAX_OPTIONAL_TABS
+
+    /** The same settings with no more tabs than fit: Folders is the one that gives way. */
+    fun withTabsThatFit() = if (showAlbumsTab && showArtistsTab) copy(showFoldersTab = false) else this
+}
+
+/** The bottom bar holds five tabs, and Songs, Playlists and Settings are always there. */
+const val MAX_OPTIONAL_TABS = 2
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
@@ -48,6 +58,7 @@ class SettingsRepository(context: Context) {
         val recentColors = stringPreferencesKey("recent_colors")
         val albumsTab = booleanPreferencesKey("show_albums_tab")
         val artistsTab = booleanPreferencesKey("show_artists_tab")
+        val foldersTab = booleanPreferencesKey("show_folders_tab")
     }
 
     val settings: Flow<AppSettings> = store.data.map { p ->
@@ -62,7 +73,8 @@ class SettingsRepository(context: Context) {
             recentColors = p[Keys.recentColors].orEmpty().split(',').filter { it.isNotEmpty() },
             showAlbumsTab = p[Keys.albumsTab] ?: true,
             showArtistsTab = p[Keys.artistsTab] ?: true,
-        )
+            showFoldersTab = p[Keys.foldersTab] ?: false,
+        ).withTabsThatFit()
     }
 
     /** Puts all settings in place at once, e.g. from a backup. */
@@ -77,6 +89,7 @@ class SettingsRepository(context: Context) {
         it[Keys.recentColors] = s.recentColors.take(MAX_RECENT_COLORS).joinToString(",")
         it[Keys.albumsTab] = s.showAlbumsTab
         it[Keys.artistsTab] = s.showArtistsTab
+        it[Keys.foldersTab] = s.withTabsThatFit().showFoldersTab
     }
 
     suspend fun setThemeMode(mode: ThemeMode) = store.edit { it[Keys.theme] = mode.name }
@@ -107,6 +120,7 @@ class SettingsRepository(context: Context) {
 
     suspend fun setShowAlbumsTab(show: Boolean) = store.edit { it[Keys.albumsTab] = show }
     suspend fun setShowArtistsTab(show: Boolean) = store.edit { it[Keys.artistsTab] = show }
+    suspend fun setShowFoldersTab(show: Boolean) = store.edit { it[Keys.foldersTab] = show }
 
     suspend fun setExcludedFolders(paths: Set<String>) = store.edit { it[Keys.excludedFolders] = paths }
 }

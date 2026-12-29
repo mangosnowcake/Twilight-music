@@ -3,6 +3,7 @@
     <string name="tab_songs">曲</string>
     <string name="tab_albums">アルバム</string>
     <string name="tab_artists">アーティスト</string>
+    <string name="tab_folders">フォルダ</string>
     <string name="tab_playlists">プレイリスト</string>
     <string name="tab_settings">設定</string>
     <string name="your_library">ライブラリ</string>
@@ -146,6 +147,7 @@
     <string name="colors_from_wallpaper">壁紙の色を使う</string>
     <string name="fade_out">フェードアウト</string>
     <string name="tabs">タブ</string>
+    <string name="tabs_full">タブは5つまで表示できます。別のタブを追加するには、どれかをオフにしてください。</string>
     <string name="library">ライブラリ</string>
     <string name="rescan">音楽を再スキャン</string>
     <string name="scanning">スキャン中…</string>

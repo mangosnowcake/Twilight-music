@@ -29,11 +29,13 @@ data class Library(
     val songs: List<Song> = emptyList(),
     val albums: List<Album> = emptyList(),
     val artists: List<Artist> = emptyList(),
+    val folders: List<SongFolder> = emptyList(),
     val loaded: Boolean = false,
 ) {
     val songsById: Map<Long, Song> by lazy { songs.associateBy { it.id } }
     val albumsById: Map<Long, Album> by lazy { albums.associateBy { it.id } }
     val artistsById: Map<Long, Artist> by lazy { artists.associateBy { it.id } }
+    val foldersByPath: Map<String, SongFolder> by lazy { folders.associateBy { it.path } }
 }
 
 /** Reads the device's music from MediaStore and keeps it up to date. */
@@ -195,7 +197,10 @@ class MusicRepository(
                 albums = albumsByArtist[id].orEmpty().sortedByDescending { it.year },
             )
         }.sortedBy { it.name.lowercase() }
-        return Library(songs, albums, artists, loaded = true)
+        // By name, and by place for folders that share one.
+        val folders = songs.groupBy { it.folder }.map { (path, list) -> SongFolder(path, list) }
+            .sortedWith(compareBy({ it.name.orEmpty().lowercase() }, { it.path.lowercase() }))
+        return Library(songs, albums, artists, folders, loaded = true)
     }
 
     /**

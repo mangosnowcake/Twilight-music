@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
@@ -152,6 +153,7 @@ fun SettingsScreen() {
                 icon = Icons.Rounded.Album,
                 title = stringResource(R.string.tab_albums),
                 checked = settings.showAlbumsTab,
+                enabled = settings.showAlbumsTab || !settings.tabsFull,
                 onChange = { scope.launch { repo.setShowAlbumsTab(it) } },
             )
             Spacer(Modifier.height(16.dp))
@@ -159,8 +161,25 @@ fun SettingsScreen() {
                 icon = Icons.Rounded.Person,
                 title = stringResource(R.string.tab_artists),
                 checked = settings.showArtistsTab,
+                enabled = settings.showArtistsTab || !settings.tabsFull,
                 onChange = { scope.launch { repo.setShowArtistsTab(it) } },
             )
+            Spacer(Modifier.height(16.dp))
+            SwitchRow(
+                icon = Icons.Rounded.Folder,
+                title = stringResource(R.string.tab_folders),
+                checked = settings.showFoldersTab,
+                enabled = settings.showFoldersTab || !settings.tabsFull,
+                onChange = { scope.launch { repo.setShowFoldersTab(it) } },
+            )
+            if (settings.tabsFull) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    stringResource(R.string.tabs_full),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         // ---- Library ----
@@ -347,13 +366,13 @@ private fun Swatch(main: Color, partner: Color, isSelected: Boolean, description
 }
 
 @Composable
-private fun SwitchRow(icon: ImageVector, title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(icon: ImageVector, title: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
     }
 }
 

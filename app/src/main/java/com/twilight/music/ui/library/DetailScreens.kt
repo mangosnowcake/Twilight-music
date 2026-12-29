@@ -57,7 +57,7 @@ import com.twilight.music.ui.components.SongActions
 import com.twilight.music.ui.components.SongRow
 
 @Composable
-private fun BackRow(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
+internal fun BackRow(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
     Row(
         Modifier.zIndex(1f).fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -69,7 +69,7 @@ private fun BackRow(onBack: () -> Unit, trailing: @Composable () -> Unit = {}) {
 }
 
 @Composable
-private fun PlayShuffleButtons(songs: List<Song>) {
+internal fun PlayShuffleButtons(songs: List<Song>) {
     val player = LocalContext.current.container.player
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Button(onClick = { player.playSongs(songs) }, modifier = Modifier.height(56.dp).widthIn(min = 140.dp)) {

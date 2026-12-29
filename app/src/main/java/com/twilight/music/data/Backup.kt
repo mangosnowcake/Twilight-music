@@ -478,6 +478,7 @@ class Backup(private val context: Context, private val container: AppContainer) 
         .put("themeMode", themeMode.name).put("dynamicColor", dynamicColor).put("customSleepMinutes", customSleepMinutes)
         .put("sleepFadeOut", sleepFadeOut).put("songSort", songSort.name).put("excludedFolders", JSONArray(excludedFolders))
         .put("palette", palette).put("recentColors", JSONArray(recentColors)).put("showAlbumsTab", showAlbumsTab).put("showArtistsTab", showArtistsTab)
+        .put("showFoldersTab", showFoldersTab)
 
     private fun settingsFrom(o: JSONObject): AppSettings {
         val d = AppSettings()
@@ -492,6 +493,7 @@ class Backup(private val context: Context, private val container: AppContainer) 
             recentColors = o.optJSONArray("recentColors")?.strings().orEmpty(),
             showAlbumsTab = o.optBoolean("showAlbumsTab", d.showAlbumsTab),
             showArtistsTab = o.optBoolean("showArtistsTab", d.showArtistsTab),
+            showFoldersTab = o.optBoolean("showFoldersTab", d.showFoldersTab),
         )
     }
 

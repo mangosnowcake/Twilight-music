@@ -26,6 +26,16 @@ data class MusicFolder(val path: String, val songCount: Int) {
     val name: String? get() = path.trimEnd('/').substringAfterLast('/').ifEmpty { null } // null: the storage root
 }
 
+/** The library's songs that are in one folder, for the Folders tab. */
+data class SongFolder(val path: String, val songs: List<Song>) {
+    private val parts get() = path.trim('/').split('/').filter { it.isNotEmpty() }
+    /** Last part of the path. Null for the storage root. */
+    val name: String? get() = parts.lastOrNull()
+    /** The folders it's inside, e.g. "Music/Rock" for "Music/Rock/Live/". Null when it isn't inside any. */
+    val parent: String? get() = parts.dropLast(1).joinToString("/").ifEmpty { null }
+    val durationMs: Long get() = songs.sumOf { it.durationMs }
+}
+
 data class Album(
     val id: Long,
     val title: String,

@@ -1,5 +1,6 @@
 package com.twilight.music.ui
 
+import android.net.Uri
 import androidx.compose.foundation.layout.add
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -58,6 +59,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
@@ -100,6 +102,8 @@ import com.twilight.music.ui.library.AlbumDetailScreen
 import com.twilight.music.ui.library.AlbumsScreen
 import com.twilight.music.ui.library.ArtistDetailScreen
 import com.twilight.music.ui.library.ArtistsScreen
+import com.twilight.music.ui.library.FolderDetailScreen
+import com.twilight.music.ui.library.FoldersScreen
 import com.twilight.music.ui.library.SearchScreen
 import com.twilight.music.ui.library.SongsScreen
 import com.twilight.music.ui.library.TabPage
@@ -109,6 +113,7 @@ private enum class Tab(val route: String, @StringRes val labelRes: Int, val icon
     Songs("songs", R.string.tab_songs, Icons.Rounded.MusicNote),
     Albums("albums", R.string.tab_albums, Icons.Rounded.Album),
     Artists("artists", R.string.tab_artists, Icons.Rounded.Person),
+    Folders("folders", R.string.tab_folders, Icons.Rounded.Folder),
     Playlists("playlists", R.string.tab_playlists, Icons.AutoMirrored.Rounded.PlaylistPlay),
     Settings("settings", R.string.tab_settings, Icons.Rounded.Settings),
 }
@@ -134,6 +139,8 @@ object Routes {
     const val SEARCH = "search"
     fun album(id: Long) = "album/$id"
     fun artist(id: Long) = "artist/$id"
+    /** The path goes in as a query, encoded: it has slashes in it, and is empty for the storage root. */
+    fun folder(path: String) = "folder?path=${Uri.encode(path)}"
     fun songCover(id: Long) = "cover/song/$id"
     fun albumCover(id: Long) = "cover/album/$id"
     fun playlist(id: Long) = "playlist/$id"
@@ -170,13 +177,14 @@ fun TwilightRoot() {
     val tabSwitch = remember { TabSwitch() }
     val switchedTab = remember(tabSwitch) { { tabSwitch.pending } }
     LaunchedEffect(route) { if (!isTab) tabSwitch.pending = false }
-    // Albums and Artists can be hidden in Settings; their pages stay reachable from songs and search.
+    // Albums, Artists and Folders can be hidden in Settings; their pages stay reachable from songs and search.
     val settings by container.currentSettings.collectAsStateWithLifecycle()
-    val visibleTabs = remember(settings.showAlbumsTab, settings.showArtistsTab) {
+    val visibleTabs = remember(settings.showAlbumsTab, settings.showArtistsTab, settings.showFoldersTab) {
         Tab.entries.filter {
             when (it) {
                 Tab.Albums -> settings.showAlbumsTab
                 Tab.Artists -> settings.showArtistsTab
+                Tab.Folders -> settings.showFoldersTab
                 else -> true
             }
         }
@@ -290,6 +298,9 @@ fun TwilightRoot() {
                 composable(Tab.Artists.route, enterTransition = TabEnter, exitTransition = TabExit) {
                     TabPage(popIn = switchedTab()) { ArtistsScreen(library, onArtist = { nav.navigate(Routes.artist(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
                 }
+                composable(Tab.Folders.route, enterTransition = TabEnter, exitTransition = TabExit) {
+                    TabPage(popIn = switchedTab()) { FoldersScreen(library, onFolder = { nav.navigate(Routes.folder(it)) }, onSearch = { nav.navigate(Routes.SEARCH) }) }
+                }
                 composable(Tab.Playlists.route, enterTransition = TabEnter, exitTransition = TabExit) {
                   TabPage(popIn = switchedTab()) {
                     PlaylistsScreen(
@@ -358,6 +369,15 @@ fun TwilightRoot() {
                             onAlbum = { nav.navigate(Routes.album(it)) },
                             onBack = { nav.popIfCurrent(entry) },
                         )
+                    }
+                }
+                composable(
+                    "folder?path={path}",
+                    arguments = listOf(navArgument("path") { type = NavType.StringType; defaultValue = "" }),
+                ) { entry ->
+                    val folder = library.foldersByPath[entry.arguments?.getString("path").orEmpty()]
+                    if (folder != null) {
+                        FolderDetailScreen(folder, playerState, songActions, onBack = { nav.popIfCurrent(entry) })
                     }
                 }
                 composable(

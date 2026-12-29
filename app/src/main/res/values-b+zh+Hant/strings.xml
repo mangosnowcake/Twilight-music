@@ -3,6 +3,7 @@
     <string name="tab_songs">歌曲</string>
     <string name="tab_albums">專輯</string>
     <string name="tab_artists">演出者</string>
+    <string name="tab_folders">資料夾</string>
     <string name="tab_playlists">播放清單</string>
     <string name="tab_settings">設定</string>
     <string name="your_library">你的音樂庫</string>
@@ -146,6 +147,7 @@
     <string name="colors_from_wallpaper">使用桌布色彩</string>
     <string name="fade_out">淡出</string>
     <string name="tabs">分頁</string>
+    <string name="tabs_full">最多顯示 5 個分頁。要加入其他分頁，請先關閉一個。</string>
     <string name="library">音樂庫</string>
     <string name="rescan">重新掃描音樂</string>
     <string name="scanning">掃描中…</string>
