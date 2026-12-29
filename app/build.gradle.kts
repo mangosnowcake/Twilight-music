@@ -26,8 +26,8 @@ android {
         applicationId = "com.twilight.music"
         minSdk = 31 // Android 12: needed for the blur effects and wallpaper colors, so every phone gets the same look
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.2.0"
+        versionCode = 6
+        versionName = "1.2.1"
     }
 
     signingConfigs {
