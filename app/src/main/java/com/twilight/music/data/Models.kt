@@ -63,6 +63,17 @@ enum class SongSort(@StringRes val labelRes: Int) {
     Duration(R.string.sort_duration),
 }
 
+/** The sort order saved under [name], or null if there is none. */
+fun songSortNamed(name: String?): SongSort? = SongSort.entries.firstOrNull { it.name == name }
+
+fun List<Song>.sortedFor(sort: SongSort): List<Song> = when (sort) {
+    SongSort.Title -> sortedBy { it.title.lowercase() }
+    SongSort.Artist -> sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
+    SongSort.Album -> sortedWith(compareBy({ it.album.lowercase() }, { it.trackNumber }))
+    SongSort.RecentlyAdded -> sortedByDescending { it.dateAdded }
+    SongSort.Duration -> sortedByDescending { it.durationMs }
+}
+
 fun formatDuration(ms: Long): String {
     val totalSeconds = (ms / 1000).coerceAtLeast(0)
     val h = totalSeconds / 3600

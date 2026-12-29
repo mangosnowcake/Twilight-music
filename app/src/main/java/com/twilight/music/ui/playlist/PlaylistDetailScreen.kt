@@ -98,11 +98,13 @@ import com.twilight.music.data.Song
 import com.twilight.music.data.artworkFor
 import com.twilight.music.data.formatDuration
 import com.twilight.music.data.songsIn
+import com.twilight.music.data.sortedFor
 import com.twilight.music.playback.PlayerState
 import com.twilight.music.ui.components.Artwork
 import com.twilight.music.ui.components.LocalCovers
 import com.twilight.music.ui.components.SongActions
 import com.twilight.music.ui.components.SongRow
+import com.twilight.music.ui.components.SortButton
 import com.twilight.music.ui.components.dragHandle
 import com.twilight.music.ui.components.rememberReorderState
 import com.twilight.music.ui.library.plural
@@ -121,7 +123,9 @@ fun PlaylistDetailScreen(
     val container = LocalContext.current.container
     val player = container.player
     val scope = rememberCoroutineScope()
-    val songs = remember(playlist, library) { playlist.songsIn(library) }
+    // Your own order, which editing works on, and the order the page shows and plays.
+    val ownOrder = remember(playlist, library) { playlist.songsIn(library) }
+    val songs = remember(ownOrder, playlist.sort) { playlist.sort?.let { ownOrder.sortedFor(it) } ?: ownOrder }
 
     var editing by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
@@ -140,10 +144,10 @@ fun PlaylistDetailScreen(
         },
         onDrop = { scope.launch { container.playlists.setOrder(playlist.id, order.toList()) } },
     )
-    LaunchedEffect(songs) {
+    LaunchedEffect(ownOrder) {
         if (reorder.draggingKey == null) {
             order.clear()
-            order.addAll(songs.map { it.id })
+            order.addAll(ownOrder.map { it.id })
         }
     }
     val songsById = remember(songs) { songs.associateBy { it.id } }
@@ -163,6 +167,9 @@ fun PlaylistDetailScreen(
             ) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back)) }
                 Spacer(Modifier.weight(1f))
+                if (!editing && songs.size > 1) {
+                    SortButton(playlist.sort, ownOrder = true, onSort = { scope.launch { container.playlists.setSort(playlist.id, it) } })
+                }
                 AnimatedContent(
                     targetState = editing,
                     transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.8f)) togetherWith (fadeOut() + scaleOut(targetScale = 0.8f)) },

@@ -20,6 +20,8 @@ data class Playlist(
     val name: String,
     val songIds: List<Long>,
     val createdAt: Long,
+    /** How its page sorts the songs. Null: in your own order, which is what [songIds] always keeps. */
+    val sort: SongSort? = null,
 )
 
 /** The playlist's songs that still exist on the device, in playlist order. */
@@ -78,6 +80,8 @@ class PlaylistRepository(context: Context, scope: CoroutineScope) {
 
     suspend fun rename(id: Long, name: String) = edit(id) { it.copy(name = name.trim().ifEmpty { it.name }) }
 
+    suspend fun setSort(id: Long, sort: SongSort?) = edit(id) { it.copy(sort = sort) }
+
     suspend fun delete(id: Long) = update { list -> list.filterNot { it.id == id } }
 
     /** Adds songs that aren't in the playlist yet. Returns how many were added. */
@@ -101,12 +105,12 @@ class PlaylistRepository(context: Context, scope: CoroutineScope) {
     }
 
     /**
-     * Saves a new song order. [orderedIds] usually holds only songs still on the device;
+     * Saves a new song order of your own, and shows the playlist in it. [orderedIds] usually holds only songs still on the device;
      * any others already in the playlist keep their place at the end, so nothing is lost.
      */
     suspend fun setOrder(id: Long, orderedIds: List<Long>) = edit(id) { playlist ->
         val ordered = orderedIds.distinct().filter { it in playlist.songIds }
-        playlist.copy(songIds = ordered + playlist.songIds.filterNot { it in ordered })
+        playlist.copy(songIds = ordered + playlist.songIds.filterNot { it in ordered }, sort = null)
     }
 
     private suspend fun edit(id: Long, transform: (Playlist) -> Playlist) =
@@ -129,6 +133,7 @@ class PlaylistRepository(context: Context, scope: CoroutineScope) {
                 name = o.getString("name"),
                 songIds = List(songs.length()) { songs.getLong(it) },
                 createdAt = o.optLong("createdAt"),
+                sort = songSortNamed(o.optString("sort")),
             )
         }
     }.getOrDefault(emptyList())
@@ -143,6 +148,7 @@ class PlaylistRepository(context: Context, scope: CoroutineScope) {
                         .put("name", p.name)
                         .put("songs", JSONArray(p.songIds))
                         .put("createdAt", p.createdAt)
+                        .put("sort", p.sort?.name)
                 },
             ),
         )

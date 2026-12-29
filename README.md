@@ -46,7 +46,7 @@ The songs, artists and covers shown are made up for these screenshots.
 - Songs, Albums, Artists, Folders and Playlists, read from your music files' tags (title, artist, album,
   track number, year and embedded cover art)
 - Search
-- Sort songs by title, artist, album, recently added or duration
+- Sort songs by title, artist, album, recently added or duration, also inside folders and playlists
 - Choose which music folders to include
 - Liked songs, shown at the top of the Songs tab
 

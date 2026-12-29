@@ -33,6 +33,8 @@
     <string name="sort_album">アルバム</string>
     <string name="sort_recently_added">最近追加した曲</string>
     <string name="sort_duration">再生時間</string>
+    <string name="sort_my_order">自分の順番</string>
+    <string name="sort_songs">曲を並べ替え</string>
     <string name="palette_dusk">夕暮れ</string>
     <string name="palette_ocean">オーシャン</string>
     <string name="palette_sage">セージ</string>

@@ -33,6 +33,8 @@
     <string name="sort_album">앨범</string>
     <string name="sort_recently_added">최근 추가</string>
     <string name="sort_duration">재생 시간</string>
+    <string name="sort_my_order">내 순서</string>
+    <string name="sort_songs">노래 정렬</string>
     <string name="palette_dusk">황혼</string>
     <string name="palette_ocean">오션</string>
     <string name="palette_sage">세이지</string>

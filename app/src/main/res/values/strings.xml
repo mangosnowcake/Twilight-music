@@ -43,6 +43,8 @@
     <string name="sort_album">Album</string>
     <string name="sort_recently_added">Recently added</string>
     <string name="sort_duration">Duration</string>
+    <string name="sort_my_order">My order</string>
+    <string name="sort_songs">Sort songs</string>
     <string name="palette_dusk">Dusk</string>
     <string name="palette_ocean">Ocean</string>
     <string name="palette_sage">Sage</string>

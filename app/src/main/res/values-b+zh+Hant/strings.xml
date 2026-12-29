@@ -33,6 +33,8 @@
     <string name="sort_album">專輯</string>
     <string name="sort_recently_added">最近新增</string>
     <string name="sort_duration">長度</string>
+    <string name="sort_my_order">自訂順序</string>
+    <string name="sort_songs">排序歌曲</string>
     <string name="palette_dusk">黃昏</string>
     <string name="palette_ocean">海洋</string>
     <string name="palette_sage">鼠尾草</string>

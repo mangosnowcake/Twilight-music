@@ -18,6 +18,8 @@ data class AppSettings(
     val customSleepMinutes: Int = 20,
     val sleepFadeOut: Boolean = true,
     val songSort: SongSort = SongSort.Title,
+    /** How songs are sorted on a folder's page: one choice for all folders. */
+    val folderSort: SongSort = SongSort.Title,
     /** Folders the user switched off; their songs are left out of the library. */
     val excludedFolders: Set<String> = emptySet(),
     /** Name of the chosen [com.twilight.music.ui.theme.TwilightPalette], or a single color's code ("#7A52A6"). */
@@ -53,6 +55,7 @@ class SettingsRepository(context: Context) {
         val customSleep = intPreferencesKey("custom_sleep_minutes")
         val fadeOut = booleanPreferencesKey("sleep_fade_out")
         val songSort = stringPreferencesKey("song_sort")
+        val folderSort = stringPreferencesKey("folder_sort")
         val excludedFolders = stringSetPreferencesKey("excluded_folders")
         val palette = stringPreferencesKey("palette")
         val recentColors = stringPreferencesKey("recent_colors")
@@ -68,6 +71,7 @@ class SettingsRepository(context: Context) {
             customSleepMinutes = p[Keys.customSleep] ?: 20,
             sleepFadeOut = p[Keys.fadeOut] ?: true,
             songSort = p[Keys.songSort]?.let { runCatching { SongSort.valueOf(it) }.getOrNull() } ?: SongSort.Title,
+            folderSort = p[Keys.folderSort]?.let { runCatching { SongSort.valueOf(it) }.getOrNull() } ?: SongSort.Title,
             excludedFolders = p[Keys.excludedFolders].orEmpty(),
             palette = p[Keys.palette] ?: "Dusk",
             recentColors = p[Keys.recentColors].orEmpty().split(',').filter { it.isNotEmpty() },
@@ -84,6 +88,7 @@ class SettingsRepository(context: Context) {
         it[Keys.customSleep] = s.customSleepMinutes.coerceIn(1, 600)
         it[Keys.fadeOut] = s.sleepFadeOut
         it[Keys.songSort] = s.songSort.name
+        it[Keys.folderSort] = s.folderSort.name
         it[Keys.excludedFolders] = s.excludedFolders
         it[Keys.palette] = s.palette
         it[Keys.recentColors] = s.recentColors.take(MAX_RECENT_COLORS).joinToString(",")
@@ -97,6 +102,7 @@ class SettingsRepository(context: Context) {
     suspend fun setCustomSleepMinutes(minutes: Int) = store.edit { it[Keys.customSleep] = minutes.coerceIn(1, 600) }
     suspend fun setSleepFadeOut(enabled: Boolean) = store.edit { it[Keys.fadeOut] = enabled }
     suspend fun setSongSort(sort: SongSort) = store.edit { it[Keys.songSort] = sort.name }
+    suspend fun setFolderSort(sort: SongSort) = store.edit { it[Keys.folderSort] = sort.name }
 
     suspend fun setFolderIncluded(path: String, included: Boolean) = store.edit {
         val current = it[Keys.excludedFolders].orEmpty()

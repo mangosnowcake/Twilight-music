@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,18 +30,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.twilight.music.R
 import com.twilight.music.container
 import com.twilight.music.data.Library
 import com.twilight.music.data.SongFolder
 import com.twilight.music.data.artworkFor
 import com.twilight.music.data.formatDuration
+import com.twilight.music.data.sortedFor
 import com.twilight.music.playback.PlayerState
 import com.twilight.music.ui.components.Artwork
 import com.twilight.music.ui.components.LocalCovers
 import com.twilight.music.ui.components.SongActions
 import com.twilight.music.ui.components.SongRow
+import com.twilight.music.ui.components.SortButton
 import com.twilight.music.ui.components.popIn
+import kotlinx.coroutines.launch
 
 /** A folder's outline, with its tab at the top left. Best on something a little wider than tall. */
 private val FolderShape = GenericShape { size, _ ->
@@ -109,13 +116,23 @@ private fun FolderRow(folder: SongFolder, onClick: () -> Unit, modifier: Modifie
 
 @Composable
 fun FolderDetailScreen(folder: SongFolder, playerState: PlayerState, actions: SongActions, onBack: () -> Unit) {
-    val player = LocalContext.current.container.player
-    val songs = folder.songs
+    val container = LocalContext.current.container
+    val player = container.player
+    val scope = rememberCoroutineScope()
+    val settings by container.currentSettings.collectAsStateWithLifecycle()
+    val sort = settings.folderSort
+    val songs = remember(folder, sort) { folder.songs.sortedFor(sort) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = listBottomPadding())) {
-        item { BackRow(onBack) }
+        item {
+            BackRow(onBack) {
+                if (songs.size > 1) {
+                    SortButton(sort, ownOrder = false, onSort = { if (it != null) scope.launch { container.settings.setFolderSort(it) } })
+                }
+            }
+        }
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Artwork(LocalCovers.current.artworkFor(songs.first()), Modifier.size(224.dp, 188.dp), FolderShape)
+                Artwork(LocalCovers.current.artworkFor(folder.songs.first()), Modifier.size(224.dp, 188.dp), FolderShape)
                 Spacer(Modifier.height(20.dp))
                 Text(folder.label(), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 folder.parent?.let {
@@ -145,6 +162,7 @@ fun FolderDetailScreen(folder: SongFolder, playerState: PlayerState, actions: So
                 isPlaying = playerState.isPlaying && current,
                 onClick = { player.playSongs(songs, index) },
                 actions = actions,
+                modifier = Modifier.animateItem(),
             )
         }
     }

@@ -41,6 +41,7 @@ import com.twilight.music.container
 import com.twilight.music.data.AppSettings
 import com.twilight.music.data.Library
 import com.twilight.music.data.SongSort
+import com.twilight.music.data.sortedFor
 import com.twilight.music.playback.PlayerState
 import com.twilight.music.ui.components.SongActions
 import com.twilight.music.ui.components.SongRow
@@ -60,13 +61,8 @@ fun SongsScreen(
     val scope = rememberCoroutineScope()
     val sort = settings.songSort
     val songs = remember(library.songs, sort) {
-        when (sort) {
-            SongSort.Title -> library.songs
-            SongSort.Artist -> library.songs.sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
-            SongSort.Album -> library.songs.sortedWith(compareBy({ it.album.lowercase() }, { it.trackNumber }))
-            SongSort.RecentlyAdded -> library.songs.sortedByDescending { it.dateAdded }
-            SongSort.Duration -> library.songs.sortedByDescending { it.durationMs }
-        }
+        // The library is already in title order.
+        if (sort == SongSort.Title) library.songs else library.songs.sortedFor(sort)
     }
 
     // Liked songs (newest like first), skipping any that are no longer in the library.

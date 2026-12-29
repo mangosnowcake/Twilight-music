@@ -152,7 +152,7 @@ class Backup(private val context: Context, private val container: AppContainer) 
             .put("likes", JSONArray(likes))
             .put(
                 "playlists",
-                JSONArray(playlists.map { JSONObject().put("id", it.id).put("name", it.name).put("createdAt", it.createdAt).put("songs", JSONArray(it.songIds)) }),
+                JSONArray(playlists.map { JSONObject().put("id", it.id).put("name", it.name).put("createdAt", it.createdAt).put("sort", it.sort?.name).put("songs", JSONArray(it.songIds)) }),
             )
             .put("covers", coverList)
             .put("songs", JSONArray((mentioned.mapNotNull { byId[it] } + music).distinct().map { it.toJson() }))
@@ -282,7 +282,7 @@ class Backup(private val context: Context, private val container: AppContainer) 
 
             val playlists = json.getJSONArray("playlists").objects()
             val restored = container.playlists.restore(
-                playlists.map { p -> Playlist(0, p.getString("name"), p.getJSONArray("songs").longs().mapNotNull { find(it)?.id }.distinct(), p.optLong("createdAt")) },
+                playlists.map { p -> Playlist(0, p.getString("name"), p.getJSONArray("songs").longs().mapNotNull { find(it)?.id }.distinct(), p.optLong("createdAt"), songSortNamed(p.optString("sort"))) },
             )
             val playlistIds = playlists.mapIndexed { i, p -> p.getLong("id") to restored[i] }.toMap()
 
@@ -476,7 +476,7 @@ class Backup(private val context: Context, private val container: AppContainer) 
 
     private fun AppSettings.toJson(): JSONObject = JSONObject()
         .put("themeMode", themeMode.name).put("dynamicColor", dynamicColor).put("customSleepMinutes", customSleepMinutes)
-        .put("sleepFadeOut", sleepFadeOut).put("songSort", songSort.name).put("excludedFolders", JSONArray(excludedFolders))
+        .put("sleepFadeOut", sleepFadeOut).put("songSort", songSort.name).put("folderSort", folderSort.name).put("excludedFolders", JSONArray(excludedFolders))
         .put("palette", palette).put("recentColors", JSONArray(recentColors)).put("showAlbumsTab", showAlbumsTab).put("showArtistsTab", showArtistsTab)
         .put("showFoldersTab", showFoldersTab)
 
@@ -487,7 +487,8 @@ class Backup(private val context: Context, private val container: AppContainer) 
             dynamicColor = o.optBoolean("dynamicColor", d.dynamicColor),
             customSleepMinutes = o.optInt("customSleepMinutes", d.customSleepMinutes),
             sleepFadeOut = o.optBoolean("sleepFadeOut", d.sleepFadeOut),
-            songSort = SongSort.entries.firstOrNull { it.name == o.optString("songSort") } ?: d.songSort,
+            songSort = songSortNamed(o.optString("songSort")) ?: d.songSort,
+            folderSort = songSortNamed(o.optString("folderSort")) ?: d.folderSort,
             excludedFolders = o.optJSONArray("excludedFolders")?.strings().orEmpty().toSet(),
             palette = o.optString("palette", d.palette),
             recentColors = o.optJSONArray("recentColors")?.strings().orEmpty(),
